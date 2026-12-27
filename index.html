@@ -10,61 +10,145 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --navy:#0e2a4e; --navy2:#123a68; --gold:#c9a227; --gold-soft:#f3e7b8;
-  --blue:#1d4ed8; --blue-soft:#dbeafe; --bg:#f4f1ea; --card:#ffffff;
-  --text:#1c2733; --muted:#5b6b7c; --border:#e2ddcf; --green:#15803d;
-  --red:#b91c1c; --radius:16px; --bottom-pad:96px;
+  --navy:#0e2a4e; --navy2:#123a68; --navy-dark:#0b1b33; --navy-card:#13294b;
+  --gold:#c9a227; --gold-soft:#fff8dd;
+  --blue:#2563eb; --blue-dark:#1d4ed8; --blue-soft:#dbeafe;
+  --bg:#f2f5f9; --card:#ffffff; --text:#0f172a; --muted:#64748b;
+  --border:#e2e8f0; --green:#16a34a; --red:#dc2626;
+  --pastel-green:#dcfce7; --pastel-purple:#ede9fe; --pastel-amber:#fef3c7;
+  --radius:18px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
   font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
   background:var(--bg); color:var(--text); font-size:16px; line-height:1.5;
-  padding-bottom:calc(var(--bottom-pad) + env(safe-area-inset-bottom,0px));
 }
 h1,h2,h3{color:var(--navy); margin:0 0 8px}
-h1{font-size:26px} h2{font-size:20px} h3{font-size:17px}
+h1{font-size:26px} h2{font-size:19px} h3{font-size:16px}
 p{margin:6px 0}
 small{color:var(--muted)}
 a{color:var(--navy2)}
-.wrap{max-width:1080px; margin:0 auto; padding:14px 14px 24px}
-header.topbar{
-  background:var(--navy); color:#fff; border-radius:0 0 18px 18px;
-  padding:14px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+button{font-family:inherit}
+.wrap{max-width:1080px; margin:0 auto; padding:0 14px 24px}
+.hidden{display:none !important}
+
+/* ---------- Header (navy, book logo, bell) ---------- */
+.app-header{
+  background:linear-gradient(160deg,var(--navy) 0%,#1b3f6b 70%,#24507f 100%);
+  color:#fff; border-radius:0 0 24px 24px;
+  padding:18px 16px 24px; display:flex; align-items:center; gap:12px;
 }
-header.topbar .logo{font-size:30px; line-height:1}
-header.topbar h1{color:#fff; margin:0; font-size:22px}
-header.topbar .sub{color:#cfd8e6; font-size:13px}
-header.topbar .spacer{flex:1}
+.app-header .logo-badge{
+  width:48px; height:48px; flex:none; border-radius:14px; background:#fff;
+  display:flex; align-items:center; justify-content:center;
+}
+.app-header .logo-badge svg{width:30px; height:30px}
+.app-header h1{color:#fff; margin:0; font-size:23px; line-height:1.1}
+.app-header .sub{color:#cbd5e1; font-size:13px}
+.app-header .spacer{flex:1}
+.bell-btn{
+  position:relative; width:44px; height:44px; flex:none; border-radius:50%;
+  border:0; background:rgba(255,255,255,.14); color:#fff; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+.bell-btn svg{width:22px; height:22px}
+.bell-dot{
+  position:absolute; top:9px; right:10px; width:9px; height:9px; border-radius:50%;
+  background:#ef4444; border:2px solid #1b3f6b;
+}
+
+/* ---------- Buttons ---------- */
 .btn{
-  display:inline-block; border:0; border-radius:12px; padding:13px 20px;
-  font-size:16px; font-weight:700; cursor:pointer; font-family:inherit;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:0; border-radius:12px; padding:13px 20px;
+  font-size:16px; font-weight:700; cursor:pointer;
   background:var(--navy); color:#fff; min-height:48px;
 }
+.btn svg{width:20px; height:20px; flex:none}
 .btn.gold{background:var(--gold); color:#231a00}
 .btn.blue{background:var(--blue); color:#fff}
 .btn.ghost{background:#fff; color:var(--navy); border:2px solid var(--navy)}
 .btn.light{background:#eef2f7; color:var(--navy)}
 .btn.danger{background:var(--red); color:#fff}
 .btn.small{padding:9px 14px; font-size:14px; min-height:40px}
+.btn.small svg{width:16px; height:16px}
 .btn:disabled{background:#c9cdd4; color:#6b7280; cursor:not-allowed; border-color:#c9cdd4}
 .btnrow{display:flex; gap:10px; flex-wrap:wrap; margin:10px 0}
+.btn-start{
+  width:100%; background:var(--blue); color:#fff; border:0; border-radius:16px;
+  padding:17px 20px; font-size:18px; font-weight:800; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  box-shadow:0 6px 18px rgba(37,99,235,.35); margin:14px 0;
+}
+.btn-start svg{width:24px; height:24px}
+.btn-start .chev{margin-left:auto; opacity:.85}
+
+/* ---------- Cards ---------- */
 .card{
   background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
   padding:16px; margin:14px 0;
 }
 .card.gold-card{border:2px solid var(--gold); background:#fffdf4}
 .card.blue-card{border:2px solid var(--blue); background:#f5f8ff}
+.section-title{font-size:17px; font-weight:800; color:var(--navy); margin:18px 2px 4px}
 .badge{
   display:inline-block; padding:4px 10px; border-radius:999px; font-size:13px; font-weight:700;
 }
 .badge.gold{background:var(--gold); color:#231a00}
 .badge.blue{background:var(--blue); color:#fff}
 .badge.grey{background:#e5e7eb; color:#374151}
+.badge.green{background:#dcfce7; color:#14532d}
+
+/* Welcome card */
+.welcome-card{
+  display:flex; gap:14px; align-items:center; background:#fff;
+  border:1px solid var(--border); border-radius:20px; padding:18px; margin:16px 0 4px;
+  cursor:pointer;
+}
+.welcome-card .cap-badge{
+  width:66px; height:66px; flex:none; border-radius:50%; background:var(--pastel-amber);
+  display:flex; align-items:center; justify-content:center;
+}
+.welcome-card .cap-badge svg{width:40px; height:40px}
+.welcome-card h2{margin:0; font-size:22px}
+.welcome-card p{margin:2px 0 0; color:var(--muted); font-size:14px}
+.welcome-card .chev{margin-left:auto; color:var(--blue); font-size:22px; font-weight:800}
+
+/* Quick access grid */
+.quick-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:10px 0}
+.quick-card{
+  border:0; border-radius:18px; padding:16px; cursor:pointer; text-align:left;
+  min-height:112px; display:flex; flex-direction:column; gap:6px; color:var(--text);
+}
+.quick-card .q-icon{
+  width:46px; height:46px; border-radius:50%; background:rgba(255,255,255,.65);
+  display:flex; align-items:center; justify-content:center;
+}
+.quick-card .q-icon svg{width:24px; height:24px}
+.quick-card h3{margin:0; font-size:16px}
+.quick-card p{margin:0; color:var(--muted); font-size:13px}
+.q-hoca{background:var(--blue-soft)} .q-hoca .q-icon svg{color:var(--blue-dark)}
+.q-dinleyici{background:var(--pastel-green)} .q-dinleyici .q-icon svg{color:#15803d}
+.q-video{background:var(--pastel-purple)} .q-video .q-icon svg{color:#6d28d9}
+.q-test{background:var(--pastel-amber)} .q-test .q-icon svg{color:#b45309}
+
+/* Active lesson card */
+.aktif-card{
+  display:flex; gap:12px; align-items:center; background:#fff;
+  border:1px solid var(--border); border-radius:18px; padding:16px; margin:12px 0; cursor:pointer;
+}
+.aktif-card .dot{width:11px; height:11px; border-radius:50%; background:var(--green); flex:none}
+.aktif-card .t1{font-size:13px; font-weight:700; color:var(--muted)}
+.aktif-card .t2{font-size:16px; font-weight:800; color:var(--navy)}
+.aktif-card .t3{font-size:13px; color:var(--muted)}
+.aktif-card .chev{margin-left:auto; color:var(--blue); font-size:22px; font-weight:800}
+
+/* Role cards */
 .role-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px}
 .role-card{
   border:3px solid var(--border); border-radius:var(--radius); padding:16px; cursor:pointer;
-  background:#fff; text-align:left; font-family:inherit; width:100%;
+  background:#fff; text-align:left; width:100%;
 }
 .role-card h3{margin:0 0 4px}
 .role-card p{margin:0; color:var(--muted); font-size:14px}
@@ -72,6 +156,7 @@ header.topbar .spacer{flex:1}
 .role-card.hoca.active{background:#fff8dd; box-shadow:0 0 0 3px var(--gold)}
 .role-card.dinleyici{border-color:var(--blue)}
 .role-card.dinleyici.active{background:#eaf1ff; box-shadow:0 0 0 3px var(--blue)}
+
 label{display:block; font-weight:700; color:var(--navy); margin:10px 0 4px}
 input[type=text],input[type=time],select,textarea{
   width:100%; padding:12px; border:2px solid var(--border); border-radius:12px;
@@ -94,71 +179,8 @@ textarea{min-height:90px; resize:vertical}
 }
 .status.ok{background:#dcfce7; color:#14532d}
 .status.warn{background:#fef3c7; color:#78350f}
-.videos{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0}
-.videos video{
-  width:100%; aspect-ratio:4/3; object-fit:cover; background:#000; border-radius:12px;
-  transform:scaleX(-1);
-}
-.videos video.remote{transform:none}
-.videos video.small{aspect-ratio:16/9}
-.videos .vid-label{font-size:13px; font-weight:700; color:var(--navy); margin:2px 0 0}
-.videos .vid-wrap.audio-only video{display:none}
-.videos .vid-wrap.audio-only .audio-ph{
-  display:flex; align-items:center; justify-content:center; aspect-ratio:4/3;
-  background:var(--navy); color:#fff; border-radius:12px; font-size:15px; font-weight:700;
-}
-.audio-ph{display:none}
-/* Lesson stage: iframe + corner video */
-.lesson-stage{position:relative; margin:10px 0}
-.lesson-stage iframe{
-  width:100%; height:62vh; min-height:380px; border:2px solid var(--border);
-  border-radius:12px; background:#fff; display:block;
-}
-.corner-video{
-  position:absolute; right:12px; bottom:12px; width:150px; z-index:5; cursor:grab;
-  touch-action:none;
-}
-.corner-video video{
-  width:100%; aspect-ratio:4/3; object-fit:cover; background:#000; border-radius:10px;
-  border:3px solid var(--gold); display:block;
-}
-.corner-video.big{width:230px}
-.corner-video .corner-bar{
-  display:flex; gap:6px; margin-top:4px; justify-content:flex-end;
-}
-.corner-video .corner-bar .btn{padding:5px 9px; font-size:12px; min-height:30px}
-.corner-video .corner-tag{
-  position:absolute; top:6px; left:6px; background:rgba(14,42,78,.85); color:#fff;
-  font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px;
-}
-.lesson-bar{
-  display:flex; gap:8px; flex-wrap:wrap; align-items:center;
-  background:var(--navy); border-radius:12px; padding:10px; margin:10px 0;
-}
-.lesson-bar .btn{flex:1; min-width:110px}
-.lesson-bar .bar-label{color:#fff; font-weight:700; font-size:14px; width:100%}
-.view-only-overlay{
-  position:absolute; inset:0; z-index:8; display:none; align-items:flex-start; justify-content:center;
-  background:rgba(14,42,78,.55); border-radius:12px; padding-top:60px;
-}
-.view-only-overlay.show{display:flex}
-.view-only-overlay .vo-box{
-  background:#fff; border-radius:12px; padding:14px 18px; font-weight:700; color:var(--navy);
-  text-align:center; max-width:90%;
-}
-.control-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
-.control-btn{
-  border:3px solid var(--border); border-radius:12px; padding:14px; cursor:pointer;
-  background:#fff; font-family:inherit; font-size:15px; font-weight:700; color:var(--navy);
-}
-.control-btn.active-bende{border-color:var(--gold); background:#fff8dd}
-.control-btn.active-ogrenci{border-color:var(--blue); background:#eaf1ff}
-.chat-list{
-  border:2px solid var(--border); border-radius:12px; padding:10px; min-height:120px;
-  max-height:240px; overflow-y:auto; background:#fff; margin:8px 0;
-}
-.chat-msg{margin:6px 0; font-size:15px}
-.chat-msg b{color:var(--navy)}
+
+/* Schedule */
 .schedule-item{
   display:flex; gap:10px; align-items:center; justify-content:space-between;
   border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin:8px 0; background:#fff;
@@ -171,13 +193,196 @@ textarea{min-height:90px; resize:vertical}
 }
 .prep-list li:last-child{border-bottom:0}
 .prep-list input[type=checkbox]{width:22px; height:22px; margin-top:2px; flex:none}
-/* Bottom bar */
-.bottom-bar{
-  position:fixed; left:0; right:0; bottom:0; z-index:40;
-  background:var(--navy); padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
-  display:flex; gap:8px; justify-content:center; flex-wrap:wrap;
+
+/* Quiz */
+.quiz-opt{
+  display:block; width:100%; text-align:left; border:2px solid var(--border);
+  background:#fff; border-radius:12px; padding:13px 14px; margin:8px 0;
+  font-size:16px; font-weight:600; color:var(--text); cursor:pointer;
 }
-.bottom-bar .btn{min-width:100px}
+.quiz-opt.correct{background:#dcfce7; border-color:var(--green); color:#14532d}
+.quiz-opt.wrong{background:#fee2e2; border-color:var(--red); color:#7f1d1d}
+.quiz-opt:disabled{cursor:default}
+
+/* ---------- Bottom nav (home) ---------- */
+.home-shell{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.bottom-nav{
+  position:fixed; left:0; right:0; bottom:0; z-index:40;
+  background:#fff; border-top:1px solid var(--border);
+  padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));
+  display:flex; justify-content:space-around;
+}
+.bottom-nav button{
+  border:0; background:none; cursor:pointer; color:var(--muted);
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  font-size:12px; font-weight:700; padding:6px 14px; min-width:72px;
+}
+.bottom-nav button svg{width:24px; height:24px}
+.bottom-nav button.active{color:var(--blue)}
+.bottom-nav button.active .nav-underline{width:28px; height:4px; border-radius:99px; background:var(--blue)}
+.bottom-nav button .nav-underline{width:28px; height:4px; border-radius:99px; background:transparent}
+
+/* ---------- Live lesson view ---------- */
+#liveView{background:var(--navy-dark); min-height:100vh; color:#fff}
+.live-layout{max-width:1080px; margin:0 auto; padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.live-topbar{
+  display:flex; align-items:center; gap:10px; padding:12px 14px; flex-wrap:wrap;
+}
+.live-dot{
+  width:11px; height:11px; border-radius:50%; background:#22c55e; flex:none;
+  animation:pulse 1.6s infinite;
+}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.live-title{font-weight:800; font-size:16px; color:#fff}
+.live-timer{
+  background:rgba(255,255,255,.12); color:#fff; font-weight:700; font-size:14px;
+  border-radius:999px; padding:5px 12px; font-variant-numeric:tabular-nums;
+}
+.live-count{
+  background:rgba(255,255,255,.12); color:#fff; font-weight:700; font-size:13px;
+  border-radius:999px; padding:5px 10px; display:inline-flex; align-items:center; gap:5px;
+}
+.live-count svg{width:14px; height:14px}
+.live-topbar .spacer{flex:1}
+.leave-btn{
+  background:var(--red); color:#fff; border:0; border-radius:999px; padding:9px 16px;
+  font-size:15px; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+}
+.leave-btn svg{width:16px; height:16px}
+
+/* Camera gallery — adapts to the number of real participants */
+.gallery{display:grid; gap:8px; padding:4px 12px 10px}
+.gallery.g1{grid-template-columns:1fr}
+.gallery.g2{grid-template-columns:1fr 1fr}
+.gallery.g3{grid-template-columns:repeat(3,1fr); max-height:38vh; overflow-y:auto}
+.tile{
+  position:relative; border-radius:14px; overflow:hidden; background:#1e293b;
+  min-width:0;
+}
+.gallery.g1 .tile{aspect-ratio:16/9}
+.gallery.g2 .tile{aspect-ratio:4/3}
+.gallery.g3 .tile{aspect-ratio:1/1}
+.tile video{
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#000;
+  transform:scaleX(-1);
+}
+.tile.remote video{transform:none}
+.tile video.small{object-fit:contain}
+.tile-ph{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:34px; font-weight:800; color:#94a3b8;
+}
+.tile-label{
+  position:absolute; left:8px; bottom:8px; display:inline-flex; align-items:center; gap:6px;
+  background:rgba(0,0,0,.6); color:#fff; font-size:12px; font-weight:700;
+  border-radius:999px; padding:3px 9px; max-width:calc(100% - 16px);
+}
+.tile-label span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tile-label svg{width:13px; height:13px; flex:none}
+.tile-label .mic-off{color:#f87171}
+.tile.teacher{box-shadow:0 0 0 2px var(--gold)}
+.tile.audio-only video{display:none}
+
+/* Lesson area (middle) */
+.lesson-area{margin:0 12px}
+.lesson-frame{
+  width:100%; height:48vh; min-height:320px; border:0; border-radius:14px;
+  background:#fff; display:block;
+}
+.lesson-screen{
+  width:100%; height:48vh; min-height:320px; border-radius:14px; background:#000;
+  object-fit:contain; display:block;
+}
+.lesson-head{
+  display:flex; align-items:center; gap:8px; margin:2px 0 8px;
+}
+.lesson-head h3{color:#fff; margin:0; font-size:16px; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.view-only-overlay{
+  position:relative; z-index:8; display:none; align-items:flex-start; justify-content:center;
+  background:rgba(14,42,78,.55); border-radius:12px; padding:14px; margin-top:8px;
+}
+.view-only-overlay.show{display:flex}
+.view-only-overlay .vo-box{
+  background:#fff; border-radius:12px; padding:12px 16px; font-weight:700; color:var(--navy);
+  text-align:center; max-width:100%;
+}
+.lesson-bar{
+  display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+  background:var(--navy-card); border-radius:14px; padding:10px; margin:10px 0;
+}
+.lesson-bar .bar-label{color:#fff; font-weight:700; font-size:14px; width:100%}
+.lesson-bar .btn{flex:1; min-width:100px}
+.lesson-bar .btn.off{background:#7f1d1d; color:#fff}
+
+/* Teacher tools (live) */
+.teacher-tools{
+  margin:10px 12px; background:#fffdf4; border:2px solid var(--gold);
+  border-radius:16px; padding:14px; color:var(--text);
+}
+.teacher-tools h3{color:var(--navy)}
+.control-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.control-btn{
+  border:3px solid var(--border); border-radius:12px; padding:14px; cursor:pointer;
+  background:#fff; font-size:15px; font-weight:700; color:var(--navy); text-align:left;
+}
+.control-btn small{color:var(--muted); font-weight:400}
+.control-btn.active-bende{border-color:var(--gold); background:#fff8dd}
+.control-btn.active-ogrenci{border-color:var(--blue); background:#eaf1ff}
+.control-status{font-size:14px; color:var(--navy); margin:8px 0 0}
+
+/* Chat (live, bottom) */
+.chat-card{
+  margin:10px 12px; background:var(--navy-card); border-radius:16px; padding:12px; color:#fff;
+}
+.chat-card h3{color:#fff}
+.chat-list{
+  border:1px solid #334155; border-radius:12px; padding:10px; min-height:90px;
+  max-height:180px; overflow-y:auto; background:#0b1b33; margin:8px 0; color:#e2e8f0;
+}
+.chat-msg{margin:6px 0; font-size:15px}
+.chat-msg b{color:#fff}
+.chat-row{display:flex; gap:8px}
+.chat-row input{
+  flex:1; min-width:0; background:#0b1b33; border:2px solid #334155; color:#fff;
+}
+.chat-row input::placeholder{color:#94a3b8}
+.chat-send{
+  background:var(--blue); color:#fff; border:0; border-radius:12px; width:52px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; flex:none;
+}
+.chat-send svg{width:22px; height:22px}
+
+/* Participants + more panels */
+.panel-card{
+  margin:10px 12px; background:#fff; border-radius:16px; padding:14px; color:var(--text);
+}
+.part-item{
+  display:flex; align-items:center; gap:10px; padding:9px 4px;
+  border-bottom:1px solid var(--border); font-size:15px;
+}
+.part-item:last-child{border-bottom:0}
+.part-avatar{
+  width:36px; height:36px; border-radius:50%; background:var(--blue-soft); color:var(--blue-dark);
+  display:flex; align-items:center; justify-content:center; font-weight:800; flex:none;
+}
+.part-item.teacher .part-avatar{background:var(--gold-soft); color:#7c5e00}
+
+/* Live control bar (bottom, fixed) */
+.live-controls{
+  position:fixed; left:0; right:0; bottom:0; z-index:40;
+  background:#0a1830; border-top:1px solid #1e3a5f;
+  padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));
+  display:flex; justify-content:space-around;
+}
+.live-controls button{
+  border:0; background:none; color:#e2e8f0; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  font-size:11px; font-weight:700; padding:6px 8px; min-width:60px; border-radius:10px;
+}
+.live-controls button svg{width:24px; height:24px}
+.live-controls button.off{color:#f87171}
+.live-controls button.active-blue{color:#60a5fa}
+
 /* Rotate screen (full-screen, portrait + computer view on phone) */
 .rotate-screen{
   position:fixed; inset:0; z-index:60; background:var(--navy); color:#fff;
@@ -185,9 +390,10 @@ textarea{min-height:90px; resize:vertical}
   text-align:center; padding:24px; padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
 }
 .rotate-screen.show{display:flex}
-.rotate-screen .big-icon{font-size:64px; margin-bottom:10px}
+.rotate-screen svg{width:72px; height:72px; margin-bottom:12px; color:#fff}
 .rotate-screen h2{color:#fff; font-size:24px}
 .rotate-screen p{color:#cfd8e6; max-width:420px}
+
 /* End-lesson dialog (in-page) */
 .dialog-overlay{
   position:fixed; inset:0; z-index:70; background:rgba(0,0,0,.55);
@@ -200,273 +406,399 @@ textarea{min-height:90px; resize:vertical}
 }
 .dialog h3{font-size:19px}
 .dialog .btnrow{justify-content:center}
-.hidden{display:none !important}
+
+/* Toast */
+.toast{
+  position:fixed; left:50%; transform:translateX(-50%);
+  bottom:calc(104px + env(safe-area-inset-bottom,0px)); z-index:80;
+  background:var(--navy); color:#fff; border-radius:999px; padding:10px 18px;
+  font-size:14px; font-weight:700; display:none; max-width:92%; text-align:center;
+  box-shadow:0 6px 20px rgba(0,0,0,.3);
+}
+.toast.show{display:block}
+
 /* Computer view: wide side-by-side layout */
-body.computer-view .wrap{max-width:1400px}
-body.computer-view .lesson-stage{
-  display:grid; grid-template-columns:1fr 320px; gap:12px; align-items:start;
+body.computer-view .wrap, body.computer-view .live-layout{max-width:1400px}
+body.computer-view .live-layout{
+  display:grid; grid-template-columns:1fr 340px;
+  grid-template-areas:"top top" "lesson gallery" "tools gallery" "chat gallery" "controls controls";
+  align-items:start;
 }
-body.computer-view .lesson-stage iframe{height:74vh}
-body.computer-view .corner-video{
-  position:static; width:100%; cursor:default;
-}
-body.computer-view .corner-video video{aspect-ratio:4/3}
-body.computer-view .videos{grid-template-columns:1fr 1fr}
+body.computer-view .lv-top{grid-area:top}
+body.computer-view .lv-gallery{grid-area:gallery}
+body.computer-view .lv-lesson{grid-area:lesson}
+body.computer-view .lv-tools{grid-area:tools}
+body.computer-view .lv-chat{grid-area:chat}
+body.computer-view .lv-controls{grid-area:controls}
+body.computer-view .gallery.g3{grid-template-columns:1fr 1fr; max-height:60vh}
+body.computer-view .lesson-frame, body.computer-view .lesson-screen{height:68vh}
+
 /* Phone landscape: side-by-side even without the button */
 @media (orientation:landscape) and (max-width:1000px){
-  .lesson-stage{display:grid; grid-template-columns:1fr 260px; gap:12px; align-items:start}
-  .lesson-stage iframe{height:78vh; min-height:300px}
-  .corner-video{position:static; width:100%; cursor:default}
-  .videos{grid-template-columns:1fr 1fr}
-  body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .live-layout{
+    display:grid; grid-template-columns:1fr 260px;
+    grid-template-areas:"top top" "lesson gallery" "tools gallery" "chat gallery" "controls controls";
+    align-items:start;
+  }
+  .lv-top{grid-area:top} .lv-gallery{grid-area:gallery} .lv-lesson{grid-area:lesson}
+  .lv-tools{grid-area:tools} .lv-chat{grid-area:chat} .lv-controls{grid-area:controls}
+  .lesson-frame, .lesson-screen{height:72vh; min-height:280px}
+  .gallery.g3{grid-template-columns:1fr 1fr; max-height:60vh}
 }
 /* Phone portrait */
 @media (max-width:600px){
   h1{font-size:22px}
   .role-grid{grid-template-columns:1fr}
-  .videos{grid-template-columns:1fr}
   .code-box{font-size:28px; letter-spacing:6px}
-  .lesson-stage iframe{height:58vh; min-height:340px}
-  .corner-video{width:120px}
-  .corner-video.big{width:180px}
+  .lesson-frame, .lesson-screen{height:46vh; min-height:300px}
   .btn{padding:12px 16px}
+  .quick-card{min-height:104px}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
+<body>
 
-  <header class="topbar">
-    <div class="logo">📖</div>
+<!-- ================= HOME ================= -->
+<div id="homeView" class="home-shell">
+  <header class="app-header">
+    <div class="logo-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+    </div>
     <div>
       <h1>Ders Odası</h1>
-      <div class="sub">Görüntülü Ders · Waha ile birlikte</div>
+      <div class="sub">Öğren, Paylaş, Başar</div>
     </div>
     <div class="spacer"></div>
-    <button class="btn gold" id="computerBtn" type="button">💻 Bilgisayar görünümü</button>
+    <button class="btn gold small" id="computerBtn" type="button">Bilgisayar görünümü</button>
+    <button class="bell-btn" id="bellBtn" type="button" aria-label="Bildirimler">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span class="bell-dot"></span>
+    </button>
   </header>
 
-  <!-- Role selection -->
-  <div class="card">
-    <h2>Kim olarak giriyorsun? <span style="font-weight:400;font-size:15px">/ Als wie doe je mee?</span></h2>
-    <div class="role-grid">
-      <button type="button" class="role-card hoca" id="roleHocaBtn">
-        <h3>👨‍🏫 Hoca <span class="badge gold">Leraar</span></h3>
-        <p>Dersi başlatır, dersi seçer, ekran paylaşır, kontrolü yönetir.</p>
-      </button>
-      <button type="button" class="role-card dinleyici active" id="roleDinleyiciBtn">
-        <h3>🧑‍🎓 Dinleyici <span class="badge blue">Luisteraar</span></h3>
-        <p>Kodla derse katılır, dersi izler, not alır, soru sorar.</p>
-      </button>
-    </div>
-    <p class="hint" id="roleHint">Şu an dinleyici arayüzündesiniz. / Je bent nu in de luisteraar-interface.</p>
-  </div>
-
-  <!-- Welcome -->
-  <div class="card" id="welcomeCard">
-    <h2>Hoş geldin <span id="welcomeNameOut"></span></h2>
-    <label for="welcomeLesson">Ders adı / Les</label>
-    <input type="text" id="welcomeLesson" placeholder="örn. Temeller 1 — Ders 5">
-    <label for="welcomeTeacher">Hoca adı / Leraar</label>
-    <input type="text" id="welcomeTeacher" placeholder="örn. Gerrit Brink">
-    <p class="hint">Bu bilgiler yalnızca bu cihazda saklanır.</p>
-    <div id="nextLessonBox" class="status hidden"></div>
-  </div>
-
-  <!-- Call: start / join -->
-  <div class="card" id="callCard">
-    <h2>📞 Görüntülü ders <span style="font-weight:400;font-size:15px">/ Videoles</span></h2>
-    <p>Bir kişi <b>"Ders başlat"</b>a basar, çıkan 6 harfli kodu söyler. Diğer kişi kodu yazıp <b>"Derse katıl"</b>a basar.</p>
-    <div class="btnrow">
-      <button class="btn gold" id="startBtn" type="button">▶ Ders başlat</button>
-      <button class="btn danger hidden" id="hangupBtn" type="button">✕ Bağlantıyı kapat</button>
-    </div>
-    <div id="codeDisplay" class="code-box hidden">------</div>
-    <p class="hint hidden" id="codeHint">Bu kodu karşı tarafa söyle. Kod, görüşme bitince geçersiz olur.</p>
-    <label for="joinCodeInput">Katılma kodu / Code</label>
-    <input type="text" id="joinCodeInput" placeholder="6 harfli kod, örn. KLMNPR" maxlength="6" style="text-transform:uppercase">
-    <div class="btnrow">
-      <button class="btn blue" id="joinBtn" type="button">➜ Derse katıl</button>
-    </div>
-    <div id="callStatus" class="status">Henüz bağlantı yok.</div>
-    <div class="videos">
-      <div class="vid-wrap" id="localWrap">
-        <video id="localVideo" autoplay muted playsinline></video>
-        <div class="audio-ph">🎙 Sadece ses</div>
-        <div class="vid-label">Sen</div>
+  <div class="wrap">
+    <section id="tabHome">
+      <div class="welcome-card" id="welcomeCard">
+        <div class="cap-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v5"/></svg>
+        </div>
+        <div>
+          <h2>Hoş geldin<span id="welcomeNameOut"></span>!</h2>
+          <p>Derslerine hemen başla.</p>
+        </div>
+        <span class="chev">›</span>
       </div>
-      <div class="vid-wrap" id="remoteWrap">
-        <video id="remoteVideo" autoplay playsinline></video>
-        <div class="audio-ph">🎙 Karşı taraf sadece ses</div>
-        <div class="vid-label" id="remoteLabel">Karşı taraf</div>
+
+      <button class="btn-start" id="startBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-3v10l-7-3z"/></svg>
+        <span>Ders Başlat</span><span class="chev">›</span>
+      </button>
+
+      <div class="section-title">Hızlı Erişim</div>
+      <div class="quick-grid">
+        <button class="quick-card q-hoca" id="qaHoca" type="button">
+          <span class="q-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+          <h3>Hoca</h3><p>Ders başlat</p>
+        </button>
+        <button class="quick-card q-dinleyici" id="qaDinleyici" type="button">
+          <span class="q-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg></span>
+          <h3>Dinleyici</h3><p>Derse katıl</p>
+        </button>
+        <button class="quick-card q-video" id="qaVideo" type="button">
+          <span class="q-icon"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 3 20 12 6 21 6 3"/></svg></span>
+          <h3>Video Ders</h3><p>İzle ve öğren</p>
+        </button>
+        <button class="quick-card q-test" id="qaTest" type="button">
+          <span class="q-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <h3>Testler</h3><p>Bilgini ölç</p>
+        </button>
       </div>
-    </div>
-    <div class="btnrow">
-      <button class="btn light" id="micBtn" type="button">🎙 Mikrofon: Açık</button>
-      <button class="btn light" id="camBtn" type="button">📷 Kamera: Açık</button>
-      <button class="btn light" id="audioOnlyBtn" type="button">🔇 Sadece ses</button>
-      <button class="btn light" id="weakBtn" type="button">📶 Zayıf internet modu</button>
-    </div>
-    <p class="hint" id="netHint">Zayıf internet modu: küçük görüntü, sese öncelik. Bağlantı kötüleşirse görüntü kendiliğinden küçülür.</p>
-  </div>
 
-  <!-- Teacher panel -->
-  <div class="card gold-card hidden" id="teacherPanel">
-    <h2><span class="badge gold">HOCA ARAYÜZÜ · LERAAR</span></h2>
+      <div class="aktif-card" id="aktifCard">
+        <span class="dot"></span>
+        <div>
+          <div class="t1">Aktif Ders</div>
+          <div class="t2" id="aktifLesson">Henüz ders seçilmedi</div>
+          <div class="t3" id="aktifMeta">Sıradaki dersi programdan ekle</div>
+        </div>
+        <span class="chev">›</span>
+      </div>
 
-    <h3>📚 Waha dersi seç</h3>
-    <label for="setSelect">Set / Serie</label>
-    <select id="setSelect"></select>
-    <label for="lessonSelect">Ders / Les</label>
-    <select id="lessonSelect"></select>
-    <p class="hint" id="lessonRef"></p>
-    <div class="btnrow">
-      <button class="btn gold" id="openLessonBtn" type="button" disabled>📖 Bu dersi burada aç</button>
-      <button class="btn light" id="prevBtn" type="button" disabled>⬅ Önceki</button>
-      <button class="btn light" id="nextBtn" type="button" disabled>Sonraki ➡</button>
-    </div>
-    <div class="note-disabled show" id="lessonNote">Ders başlayınca bu düğmeler açılır<br>Deze knoppen gaan aan zodra de les begint</div>
-    <p class="hint">Ders sayfa içinde açılır, Waha uygulamasına gitmez. Dinleyicide de aynı ders açılır.</p>
-    <p class="hint">⚠️ Hoca Waha'nın içinden tıklayarak sayfa değiştirirse bu dinleyiciye yansımaz (Waha başka bir site, iç gezinmesi görülemez). Dersi <b>Önceki / Sonraki</b> düğmeleriyle ya da buradan seçerek değiştir.</p>
+      <!-- Role selection -->
+      <div class="card">
+        <h2>Kim olarak giriyorsun? <span style="font-weight:400;font-size:15px">/ Als wie doe je mee?</span></h2>
+        <div class="role-grid">
+          <button type="button" class="role-card hoca" id="roleHocaBtn">
+            <h3>Hoca <span class="badge gold">Leraar</span></h3>
+            <p>Dersi başlatır, dersi seçer, ekran paylaşır, kontrolü yönetir.</p>
+          </button>
+          <button type="button" class="role-card dinleyici active" id="roleDinleyiciBtn">
+            <h3>Dinleyici <span class="badge blue">Luisteraar</span></h3>
+            <p>Kodla derse katılır, dersi izler, not alır, soru sorar.</p>
+          </button>
+        </div>
+        <p class="hint" id="roleHint">Şu an dinleyici arayüzündesiniz. / Je bent nu in de luisteraar-interface.</p>
+      </div>
 
-    <h3>🖥 Ekran paylaşımı</h3>
-    <p class="hint">Ekran paylaşımı yalnızca bilgisayarda çalışır — telefon tarayıcıları izin vermez.</p>
-    <div class="btnrow">
-      <button class="btn" id="shareBtn" type="button" disabled>🖥 Ekran paylaş</button>
-      <button class="btn light hidden" id="stopShareBtn" type="button">✕ Paylaşımı durdur</button>
-    </div>
-    <div class="note-disabled show" id="shareNote">Ders başlayınca bu düğme açılır<br>Deze knop gaat aan zodra de les begint</div>
+      <!-- Call: start / join -->
+      <div class="card" id="callCard">
+        <h2>Görüntülü ders <span style="font-weight:400;font-size:15px">/ Videoles</span></h2>
+        <p>Bir kişi <b>"Ders başlat"</b>a basar, çıkan 6 harfli kodu söyler. Diğer kişi kodu yazıp <b>"Derse katıl"</b>a basar. Oda en fazla 10 kişiliktir.</p>
+        <div id="codeDisplay" class="code-box hidden">------</div>
+        <p class="hint hidden" id="codeHint">Bu kodu karşı tarafa söyle. Kod, görüşme bitince geçersiz olur.</p>
+        <label for="joinCodeInput">Katılma kodu / Code</label>
+        <input type="text" id="joinCodeInput" placeholder="6 harfli kod, örn. KLMNPR" maxlength="6" style="text-transform:uppercase">
+        <div class="btnrow">
+          <button class="btn blue" id="joinBtn" type="button">Derse katıl</button>
+        </div>
+        <div id="callStatus" class="status">Henüz bağlantı yok.</div>
+        <p class="hint">Zayıf internet modu: küçük görüntü, sese öncelik. Bağlantı kötüleşirse görüntü kendiliğinden küçülür.</p>
+      </div>
 
-    <h3>🎙 Ders kaydı</h3>
-    <p class="hint">Dersin sesini kaydet, internet yokken bile sonra dinle. Kayıt bu cihazda dosya olarak iner.</p>
-    <div class="btnrow">
-      <button class="btn" id="recordBtn" type="button">● Kaydı başlat</button>
-      <a id="recordLink" class="btn gold hidden" download="ders-kaydi.webm">⬇ Kaydı indir</a>
-    </div>
-  </div>
+      <!-- Listener info -->
+      <div class="card blue-card" id="listenerPanel">
+        <h2><span class="badge blue">DİNLEYİCİ ARAYÜZÜ · LUISTERAAR</span></h2>
+        <h3>Katılmak için 3 adım</h3>
+        <ol>
+          <li>Hocadan 6 harfli kodu al.</li>
+          <li>Yukarıdaki kutuya kodu yaz, <b>"Derse katıl"</b>a bas.</li>
+          <li>Kameran açılınca derstesin. Ders Waha sayfası olarak canlı ekranda açılır.</li>
+        </ol>
+        <p class="hint">Kontrol hocadaysa ders sayfasında işlem yapamazsın, sadece izlersin. Kontrol sendeyken istediğin gibi bakabilirsin.</p>
+      </div>
 
-  <!-- Listener panel -->
-  <div class="card blue-card" id="listenerPanel">
-    <h2><span class="badge blue">DİNLEYİCİ ARAYÜZÜ · LUISTERAAR</span></h2>
-    <h3>Katılmak için 3 adım</h3>
-    <ol>
-      <li>Hocadan 6 harfli kodu al.</li>
-      <li>Yukarıdaki kutuya kodu yaz, <b>"Derse katıl"</b>a bas.</li>
-      <li>Kameran açılınca derstesin. Ders Waha sayfası olarak aşağıda açılır.</li>
-    </ol>
-    <p class="hint">Kontrol hocadaysa ders sayfasında işlem yapamazsın, sadece izlersin. Kontrol sendeyken istediğin gibi bakabilirsin.</p>
-  </div>
-
-  <!-- Lesson view -->
-  <div class="card hidden" id="lessonViewCard">
-    <h2>📖 Ders <span id="lessonTitleOut" style="font-weight:400;font-size:16px"></span></h2>
-    <div class="lesson-stage" id="lessonStage">
-      <iframe id="wahaFrame" title="Waha dersi" sandbox="allow-scripts allow-same-origin allow-forms" src="about:blank"></iframe>
-      <div class="corner-video" id="cornerVideo">
-        <span class="corner-tag" id="cornerTag">Karşı taraf</span>
-        <video id="cornerRemoteVideo" autoplay playsinline></video>
-        <div class="corner-bar">
-          <button class="btn light" id="cornerSizeBtn" type="button">⤢ Büyüt</button>
-          <button class="btn light" id="cornerHideBtn" type="button">🙈 Gizle</button>
+      <!-- Quiz -->
+      <div class="card hidden" id="quizCard">
+        <h2>Testler — Temeller 1: Yaratılış</h2>
+        <p class="hint">5 soru · Yaratılış 1–2</p>
+        <div id="quizBody"></div>
+        <div class="btnrow">
+          <button class="btn blue" id="quizNext" type="button" disabled>Sonraki soru</button>
+        </div>
+        <div id="quizResult" class="status hidden"></div>
+        <div class="btnrow">
+          <button class="btn light hidden" id="quizRetry" type="button">Tekrar dene</button>
         </div>
       </div>
-      <div class="view-only-overlay" id="viewOnlyOverlay">
-        <div class="vo-box">🔒 Hoca kontrol ediyor — sadece izliyorsun<br><span style="font-weight:400;font-size:14px">De leraar heeft de controle — je kijkt alleen mee.</span></div>
+    </section>
+
+    <section id="tabSchedule" class="hidden">
+      <div class="card">
+        <h2>Ders programı / Lesrooster</h2>
+        <p class="hint">Program yalnızca bu cihazda saklanır — hocanın eklediği dersler senin telefonunda kendiliğinden görünmez.</p>
+        <label for="schDay">Gün / Dag</label>
+        <select id="schDay">
+          <option value="1">Pazartesi</option>
+          <option value="2">Salı</option>
+          <option value="3">Çarşamba</option>
+          <option value="4">Perşembe</option>
+          <option value="5">Cuma</option>
+          <option value="6">Cumartesi</option>
+          <option value="0">Pazar</option>
+        </select>
+        <label for="schTime">Saat / Tijd</label>
+        <input type="time" id="schTime" value="19:00">
+        <label for="schLesson">Ders / Les</label>
+        <input type="text" id="schLesson" placeholder="örn. Temeller 1 — Ders 5">
+        <div class="btnrow">
+          <button class="btn" id="schAddBtn" type="button">Dersi programa ekle</button>
+        </div>
+        <div id="scheduleList"></div>
       </div>
-    </div>
-    <div class="lesson-bar" id="lessonBar">
-      <div class="bar-label">Ders çubuğu / Lesbalk</div>
-      <button class="btn light" id="barMicBtn" type="button">🎙 Mikrofon</button>
-      <button class="btn light" id="barCamBtn" type="button">📷 Kamera</button>
-      <button class="btn light" id="pipBtn" type="button">🖼 Küçük pencere (PiP)</button>
-      <button class="btn gold" id="barPrevBtn" type="button" disabled>⬅ Önceki</button>
-      <button class="btn gold" id="barNextBtn" type="button" disabled>Sonraki ➡</button>
-    </div>
-    <p class="hint" id="controlStatus">Kontrol: öğrencide — herkes istediği gibi bakabilir.</p>
+    </section>
+
+    <section id="tabProfile" class="hidden">
+      <div class="card">
+        <h2>Profil</h2>
+        <p class="hint" id="profileRoleLine">Rol: Dinleyici</p>
+        <label for="welcomeLesson">Ders adı / Les</label>
+        <input type="text" id="welcomeLesson" placeholder="örn. Temeller 1 — Ders 5">
+        <label for="welcomeTeacher">Hoca adı / Leraar</label>
+        <input type="text" id="welcomeTeacher" placeholder="örn. Gerrit Brink">
+        <p class="hint">Bu bilgiler yalnızca bu cihazda saklanır.</p>
+      </div>
+      <div class="card gold-card">
+        <h2>Güney Afrika hazırlık listesi <span style="font-weight:400;font-size:15px">/ Voorbereiding Zuid-Afrika</span></h2>
+        <p>Hoca Güney Afrika'dayken ders için hazırlık:</p>
+        <ul class="prep-list">
+          <li><input type="checkbox" id="prep1"><label for="prep1" style="margin:0;font-weight:400">Yerel SIM kart al (veri paketiyle) / Lokale simkaart kopen</label></li>
+          <li><input type="checkbox" id="prep2"><label for="prep2" style="margin:0;font-weight:400">Powerbank hazırla ve dolu tut / Powerbank meenemen</label></li>
+          <li><input type="checkbox" id="prep3"><label for="prep3" style="margin:0;font-weight:400">Waha derslerini önceden indir (çevrimdışı) / Waha-lessen vooraf downloaden</label></li>
+          <li><input type="checkbox" id="prep4"><label for="prep4" style="margin:0;font-weight:400">Kulaklık al / Koptelefoon meenemen</label></li>
+          <li><input type="checkbox" id="prep5"><label for="prep5" style="margin:0;font-weight:400">Şarj aleti + Güney Afrika priz adaptörü / Oplader + stekkeradapter</label></li>
+          <li><input type="checkbox" id="prep6"><label for="prep6" style="margin:0;font-weight:400">Zayıf internet modunu dersten önce aç / Zwakke-internetmodus aanzetten</label></li>
+        </ul>
+      </div>
+      <p class="hint" style="text-align:center">Ders Odası — tarayıcıda çalışır, kurulum gerekmez. Görüntü telefonlar arasında doğrudan gider; sunucuda ders kaydı tutulmaz.</p>
+    </section>
   </div>
 
-  <!-- Control mode -->
-  <div class="card hidden" id="controlCard">
-    <h2>🎛 Kontrol kimde? <span style="font-weight:400;font-size:15px">/ Wie heeft de controle?</span></h2>
-    <div class="control-grid">
-      <button type="button" class="control-btn" id="controlBendeBtn">👨‍🏫 Kontrol bende<br><small>Herkes hocanın sayfasını izler, işlem yapamaz.</small></button>
-      <button type="button" class="control-btn active-ogrenci" id="controlOgrenciBtn">🧑‍🎓 Kontrol öğrencide<br><small>Herkes istediği gibi kontrol edip bakabilir.</small></button>
-    </div>
-    <p class="hint">Seçim karşı tarafa anında gider. Kontrol hocadayken dinleyicinin ekranı hocanın seçtiği sayfayı gösterir.</p>
-  </div>
-
-  <!-- Chat -->
-  <div class="card">
-    <h2>💬 Mesajlar / Chat</h2>
-    <div class="chat-list" id="chatList"></div>
-    <div class="btnrow" style="flex-wrap:nowrap">
-      <input type="text" id="chatInput" placeholder="Mesaj yaz..." style="flex:1">
-      <button class="btn" id="chatSend" type="button">Gönder</button>
-    </div>
-  </div>
-
-  <!-- Notes -->
-  <div class="card">
-    <h2>📝 Ders notları / Notities</h2>
-    <textarea id="notesArea" placeholder="Ders sırasında notlarını buraya yaz..."></textarea>
-    <p class="hint">Notlar yalnızca bu cihazda saklanır.</p>
-  </div>
-
-  <!-- Schedule -->
-  <div class="card">
-    <h2>📅 Ders programı / Lesrooster</h2>
-    <p class="hint">Program yalnızca bu cihazda saklanır — hocanın eklediği dersler senin telefonunda kendiliğinden görünmez.</p>
-    <label for="schDay">Gün / Dag</label>
-    <select id="schDay">
-      <option value="1">Pazartesi</option>
-      <option value="2">Salı</option>
-      <option value="3">Çarşamba</option>
-      <option value="4">Perşembe</option>
-      <option value="5">Cuma</option>
-      <option value="6">Cumartesi</option>
-      <option value="0">Pazar</option>
-    </select>
-    <label for="schTime">Saat / Tijd</label>
-    <input type="time" id="schTime" value="19:00">
-    <label for="schLesson">Ders / Les</label>
-    <input type="text" id="schLesson" placeholder="örn. Temeller 1 — Ders 5">
-    <div class="btnrow">
-      <button class="btn" id="schAddBtn" type="button">＋ Dersi programa ekle</button>
-    </div>
-    <div id="scheduleList"></div>
-  </div>
-
-  <!-- South Africa prep list -->
-  <div class="card gold-card">
-    <h2>🇿🇦 Güney Afrika hazırlık listesi <span style="font-weight:400;font-size:15px">/ Voorbereiding Zuid-Afrika</span></h2>
-    <p>Hoca Güney Afrika'dayken ders için hazırlık:</p>
-    <ul class="prep-list">
-      <li><input type="checkbox" id="prep1"><label for="prep1" style="margin:0;font-weight:400">Yerel SIM kart al (veri paketiyle) / Lokale simkaart kopen</label></li>
-      <li><input type="checkbox" id="prep2"><label for="prep2" style="margin:0;font-weight:400">Powerbank hazırla ve dolu tut / Powerbank meenemen</label></li>
-      <li><input type="checkbox" id="prep3"><label for="prep3" style="margin:0;font-weight:400">Waha derslerini önceden indir (çevrimdışı) / Waha-lessen vooraf downloaden</label></li>
-      <li><input type="checkbox" id="prep4"><label for="prep4" style="margin:0;font-weight:400">Kulaklık al / Koptelefoon meenemen</label></li>
-      <li><input type="checkbox" id="prep5"><label for="prep5" style="margin:0;font-weight:400">Şarj aleti + Güney Afrika priz adaptörü / Oplader + stekkeradapter</label></li>
-      <li><input type="checkbox" id="prep6"><label for="prep6" style="margin:0;font-weight:400">Zayıf internet modunu dersten önce aç / Zwakke-internetmodus aanzetten</label></li>
-    </ul>
-  </div>
-
-  <p class="hint" style="text-align:center">Ders Odası — tarayıcıda çalışır, kurulum gerekmez. Görüntü iki telefon arasında doğrudan gider; sunucuda ders kaydı tutulmaz.</p>
+  <nav class="bottom-nav">
+    <button id="navHome" class="active" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Ana Sayfa<span class="nav-underline"></span>
+    </button>
+    <button id="navSchedule" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Derslerim<span class="nav-underline"></span>
+    </button>
+    <button id="navProfile" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profil<span class="nav-underline"></span>
+    </button>
+  </nav>
 </div>
 
-<!-- Bottom bar -->
-<div class="bottom-bar">
-  <button class="btn light" id="bottomMicBtn" type="button">🎙 Mikrofon</button>
-  <button class="btn light" id="bottomCamBtn" type="button">📷 Kamera</button>
-  <button class="btn danger" id="endBtn" type="button">⏹ Dersi bitir</button>
+<!-- ================= LIVE LESSON ================= -->
+<div id="liveView" class="hidden">
+  <div class="live-layout">
+    <div class="live-topbar lv-top">
+      <span class="live-dot" id="liveDot"></span>
+      <span class="live-title" id="liveTitle">Canlı Ders</span>
+      <span class="live-timer" id="liveTimer">00:00:00</span>
+      <span class="live-count" id="liveCountWrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span id="liveCountNum">1</span>&nbsp;kişi
+      </span>
+      <span class="spacer"></span>
+      <button class="leave-btn" id="endBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.72A2 2 0 0 1 22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .72 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+        <span id="endBtnLabel">Ayrıl</span>
+      </button>
+    </div>
+
+    <!-- Camera gallery (top): only real connected participants -->
+    <div class="gallery g1 lv-gallery" id="gallery"></div>
+
+    <!-- Lesson area (middle) -->
+    <div class="lesson-area lv-lesson">
+      <div class="lesson-head"><h3 id="lessonTitleOut">Ders seçilmedi</h3></div>
+      <iframe id="wahaFrame" class="lesson-frame" title="Waha dersi" sandbox="allow-scripts allow-same-origin allow-forms" src="about:blank"></iframe>
+      <video id="lessonScreenVideo" class="lesson-screen hidden" autoplay playsinline></video>
+      <div class="view-only-overlay" id="viewOnlyOverlay">
+        <div class="vo-box">Hoca kontrol ediyor — sadece izliyorsun<br><span style="font-weight:400;font-size:14px">De leraar heeft de controle — je kijkt alleen mee.</span></div>
+      </div>
+      <div class="lesson-bar" id="lessonBar">
+        <div class="bar-label">Ders çubuğu / Lesbalk</div>
+        <button class="btn light" id="barMicBtn" type="button"><span>Mikrofon</span></button>
+        <button class="btn light" id="barCamBtn" type="button"><span>Kamera</span></button>
+        <button class="btn light" id="pipBtn" type="button"><span>Küçük pencere (PiP)</span></button>
+        <button class="btn gold" id="barPrevBtn" type="button" disabled><span>Önceki</span></button>
+        <button class="btn gold" id="barNextBtn" type="button" disabled><span>Sonraki</span></button>
+      </div>
+    </div>
+
+    <!-- Teacher tools -->
+    <div class="teacher-tools lv-tools hidden" id="teacherPanel">
+      <h3><span class="badge gold">HOCA ARAYÜZÜ · LERAAR</span></h3>
+      <h3>Waha dersi seç</h3>
+      <label for="setSelect">Set / Serie</label>
+      <select id="setSelect"></select>
+      <label for="lessonSelect">Ders / Les</label>
+      <select id="lessonSelect"></select>
+      <p class="hint" id="lessonRef"></p>
+      <div class="btnrow">
+        <button class="btn gold" id="openLessonBtn" type="button" disabled>Bu dersi burada aç</button>
+        <button class="btn light" id="prevBtn" type="button" disabled>Önceki</button>
+        <button class="btn light" id="nextBtn" type="button" disabled>Sonraki</button>
+      </div>
+      <div class="note-disabled show" id="lessonNote">Ders başlayınca bu düğmeler açılır<br>Deze knoppen gaan aan zodra de les begint</div>
+      <p class="hint">Ders sayfa içinde açılır, Waha uygulamasına gitmez. Dinleyicide de aynı ders açılır.</p>
+      <p class="hint">Hoca Waha'nın içinden tıklayarak sayfa değiştirirse bu dinleyiciye yansımaz (Waha başka bir site, iç gezinmesi görülemez). Dersi <b>Önceki / Sonraki</b> düğmeleriyle ya da buradan seçerek değiştir.</p>
+
+      <h3>Ekran paylaşımı</h3>
+      <p class="hint">Ekran paylaşımı yalnızca bilgisayarda çalışır — telefon tarayıcıları izin vermez.</p>
+      <div class="btnrow">
+        <button class="btn" id="shareBtn" type="button" disabled>Ekran paylaş</button>
+        <button class="btn light hidden" id="stopShareBtn" type="button">Paylaşımı durdur</button>
+      </div>
+      <div class="note-disabled show" id="shareNote">Ders başlayınca bu düğme açılır<br>Deze knop gaat aan zodra de les begint</div>
+
+      <h3>Ders kaydı</h3>
+      <p class="hint">Dersin sesini kaydet, internet yokken bile sonra dinle. Kayıt bu cihazda dosya olarak iner.</p>
+      <div class="btnrow">
+        <button class="btn" id="recordBtn" type="button">Kaydı başlat</button>
+        <a id="recordLink" class="btn gold hidden" download="ders-kaydi.webm">Kaydı indir</a>
+      </div>
+
+      <h3>Kontrol kimde? <span style="font-weight:400;font-size:14px">/ Wie heeft de controle?</span></h3>
+      <div class="control-grid">
+        <button type="button" class="control-btn" id="controlBendeBtn">Kontrol bende<br><small>Herkes hocanın sayfasını izler, işlem yapamaz.</small></button>
+        <button type="button" class="control-btn active-ogrenci" id="controlOgrenciBtn">Kontrol öğrencide<br><small>Herkes istediği gibi kontrol edip bakabilir.</small></button>
+      </div>
+      <p class="control-status" id="controlStatus">Kontrol: öğrencide — herkes istediği gibi bakabilir.</p>
+    </div>
+
+    <!-- Chat (bottom) -->
+    <div class="chat-card lv-chat">
+      <h3>Mesajlar / Chat</h3>
+      <div class="chat-list" id="chatList"></div>
+      <div class="chat-row">
+        <input type="text" id="chatInput" placeholder="Mesaj yaz...">
+        <button class="chat-send" id="chatSend" type="button" aria-label="Gönder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Participants popover -->
+    <div class="panel-card hidden" id="participantsPanel" style="position:fixed; left:12px; right:12px; bottom:calc(108px + env(safe-area-inset-bottom,0px)); z-index:45; max-height:52vh; overflow-y:auto; box-shadow:0 10px 30px rgba(0,0,0,.35);">
+      <h3>Katılımcılar (<span id="partCount">1</span>/10)</h3>
+      <div id="participantsList"></div>
+      <div class="btnrow"><button class="btn light small" id="partCloseBtn" type="button">Kapat</button></div>
+    </div>
+
+    <!-- More popover: weak internet, audio-only, computer view, notes -->
+    <div class="panel-card hidden" id="morePanel" style="position:fixed; left:12px; right:12px; bottom:calc(108px + env(safe-area-inset-bottom,0px)); z-index:45; max-height:52vh; overflow-y:auto; box-shadow:0 10px 30px rgba(0,0,0,.35);">
+      <h3>Diğer ayarlar</h3>
+      <div class="btnrow">
+        <button class="btn light" id="weakBtn" type="button">Zayıf internet modu</button>
+        <button class="btn light" id="audioOnlyBtn" type="button">Sadece ses</button>
+        <button class="btn light" id="computerBtn2" type="button">Bilgisayar görünümü</button>
+      </div>
+      <p class="hint" id="netHint">Zayıf internet modu: küçük görüntü, sese öncelik. Bağlantı kötüleşirse görüntü kendiliğinden küçülür.</p>
+      <h3>Ders notları / Notities</h3>
+      <textarea id="notesArea" placeholder="Ders sırasında notlarını buraya yaz..."></textarea>
+      <p class="hint">Notlar yalnızca bu cihazda saklanır.</p>
+      <div class="btnrow"><button class="btn light small" id="moreCloseBtn" type="button">Kapat</button></div>
+    </div>
+
+    <!-- Live control bar -->
+    <div class="live-controls lv-controls">
+      <button id="micBtn" type="button">
+        <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <span class="lbl">Mikrofon</span>
+      </button>
+      <button id="camBtn" type="button">
+        <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-3v10l-7-3z"/></svg>
+        <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <span class="lbl">Kamera</span>
+      </button>
+      <button id="liveShareBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span class="lbl">Ekran Paylaş</span>
+      </button>
+      <button id="participantsBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="lbl">Katılımcılar</span>
+      </button>
+      <button id="moreBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="12" r="2"/></svg>
+        <span class="lbl">Daha fazla</span>
+      </button>
+    </div>
+  </div>
 </div>
 
 <!-- Rotate screen (full-screen, portrait + computer view on phone) -->
 <div class="rotate-screen" id="rotateScreen">
-  <div class="big-icon">🔄📱</div>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
   <h2>Telefonu yan çevir</h2>
   <p>Bilgisayar görünümünde ders ve görüntü yan yana görünür. Telefonu yan çevirince bilgisayar düzeni kendiliğinden açılır.</p>
   <div class="btnrow" style="justify-content:center">
-    <button class="btn gold" id="backToPhoneBtn" type="button">📱 Telefon görünümüne dön</button>
+    <button class="btn gold" id="backToPhoneBtn" type="button">Telefon görünümüne dön</button>
   </div>
 </div>
 
@@ -482,6 +814,7 @@ body.computer-view .videos{grid-template-columns:1fr 1fr}
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
 <script>
 'use strict';
 /* ---------- Waha Turkish catalogue: 105 lessons, real numbering (skips included) ---------- */
@@ -635,30 +968,71 @@ function setStatus(msg, kind){
   el.textContent = msg;
   el.className = 'status' + (kind ? ' ' + kind : '');
 }
+var toastTimer = null;
+function showToast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+}
 
 /* ---------- State ---------- */
 var myRole = 'dinleyici';
-var peer = null, dataConn = null, mediaCall = null, peerRole = null;
+var peer = null, myPeerId = null, myDisplayName = 'Dinleyici';
+var isHost = false, roomCode = null, hostId = null;
+var dataConns = {}, mediaCalls = {}, pendingCalls = {};
+var remoteStreams = {};
+var roster = []; /* host authoritative: [{id, role, name}] */
+var tiles = {}; /* peerId -> {el, video, nameEl, micEl, phEl} */
+var localTile = null;
 var localStream = null, screenStream = null, sharingScreen = false;
-var lessonStarted = false;
+var lessonStarted = false, previewMode = false;
 var currentSet = '01.021', currentLesson = 1;
 var controlMode = 'ogrencide'; /* 'bende' | 'ogrencide' */
 var micOn = true, camOn = true, audioOnly = false, weakMode = false, degraded = false;
 var recorder = null, recChunks = [];
-var cornerHidden = false;
+var lessonTimer = null, lessonStartTs = 0;
+var MAX_PEOPLE = 10;
+
+/* ---------- Tabs ---------- */
+function showTab(name){
+  $('tabHome').classList.toggle('hidden', name !== 'home');
+  $('tabSchedule').classList.toggle('hidden', name !== 'schedule');
+  $('tabProfile').classList.toggle('hidden', name !== 'profile');
+  $('navHome').classList.toggle('active', name === 'home');
+  $('navSchedule').classList.toggle('active', name === 'schedule');
+  $('navProfile').classList.toggle('active', name === 'profile');
+  window.scrollTo(0, 0);
+}
+$('navHome').addEventListener('click', function(){ showTab('home'); });
+$('navSchedule').addEventListener('click', function(){ showTab('schedule'); });
+$('navProfile').addEventListener('click', function(){ showTab('profile'); });
 
 /* ---------- Role ---------- */
+function myName(){
+  if(myRole === 'hoca'){
+    var t = $('welcomeTeacher').value.trim();
+    return t || 'Hoca';
+  }
+  return 'Dinleyici';
+}
+function updateTeacherPanel(){
+  var show = previewMode || (lessonStarted && myRole === 'hoca');
+  $('teacherPanel').classList.toggle('hidden', !show);
+  $('liveShareBtn').classList.toggle('hidden', !(myRole === 'hoca'));
+}
 function applyRole(role, save){
   myRole = role;
   var isHoca = (role === 'hoca');
   $('roleHocaBtn').classList.toggle('active', isHoca);
   $('roleDinleyiciBtn').classList.toggle('active', !isHoca);
-  $('teacherPanel').classList.toggle('hidden', !isHoca);
   $('listenerPanel').classList.toggle('hidden', isHoca);
-  $('controlCard').classList.toggle('hidden', !isHoca);
   $('roleHint').textContent = isHoca
     ? 'Şu an hoca arayüzündesiniz. / Je bent nu in de leraar-interface.'
     : 'Şu an dinleyici arayüzündesiniz. / Je bent nu in de luisteraar-interface.';
+  $('profileRoleLine').textContent = 'Rol: ' + (isHoca ? 'Hoca' : 'Dinleyici');
+  updateTeacherPanel();
   if(save){ store.set('ders-odasi-rol', role); }
 }
 $('roleHocaBtn').addEventListener('click', function(){ applyRole('hoca', true); });
@@ -720,11 +1094,14 @@ function renderSchedule(){
 function renderNextLesson(){
   var list = loadSchedule();
   list.sort(function(a,b){ return nextOccurrence(a) - nextOccurrence(b); });
-  var box = $('nextLessonBox');
-  if(!list.length){ box.classList.add('hidden'); return; }
+  if(!list.length){
+    $('aktifLesson').textContent = 'Henüz ders seçilmedi';
+    $('aktifMeta').textContent = 'Sıradaki dersi programdan ekle';
+    return;
+  }
   var n = list[0];
-  box.classList.remove('hidden');
-  box.innerHTML = '📅 Sıradaki ders: <b>' + DAY_NAMES[n.day] + ' · ' + n.time + '</b> — ' + (n.lesson || 'Ders');
+  $('aktifLesson').textContent = (n.lesson || 'Ders');
+  $('aktifMeta').textContent = DAY_NAMES[n.day] + ' · ' + n.time + ' — Sıradaki ders';
 }
 $('schAddBtn').addEventListener('click', function(){
   var day = parseInt($('schDay').value, 10);
@@ -735,6 +1112,19 @@ $('schAddBtn').addEventListener('click', function(){
   saveSchedule(list);
   $('schLesson').value = '';
   renderSchedule();
+  showToast('Ders programa eklendi.');
+});
+$('aktifCard').addEventListener('click', function(){ showTab('schedule'); });
+$('welcomeCard').addEventListener('click', function(){ showTab('schedule'); });
+$('bellBtn').addEventListener('click', function(){
+  var list = loadSchedule();
+  list.sort(function(a,b){ return nextOccurrence(a) - nextOccurrence(b); });
+  if(list.length){
+    var n = list[0];
+    showToast('Sıradaki ders: ' + DAY_NAMES[n.day] + ' · ' + n.time + ' — ' + (n.lesson || 'Ders'));
+  } else {
+    showToast('Yeni bildirim yok.');
+  }
 });
 renderSchedule();
 
@@ -743,12 +1133,233 @@ var notesArea = $('notesArea');
 notesArea.value = store.get('ders-odasi-notlar-v1') || '';
 notesArea.addEventListener('input', function(){ store.set('ders-odasi-notlar-v1', notesArea.value); });
 
+/* ---------- Quiz: Temeller 1 / Yaratılış (5 questions) ---------- */
+var QUIZ = [
+  { q:'Tanrı göğü ve yeri kaç günde yarattı?', opts:['3 günde','6 günde','10 günde','1 günde'], correct:1 },
+  { q:'Tanrı ilk gün neyi yarattı?', opts:['Güneşi','Denizi','Işığı','Ağaçları'], correct:2 },
+  { q:'Tanrı insanı neyden yarattı?', opts:['Sudan','Topraktan','Taştan','Ateşten'], correct:1 },
+  { q:'İlk insanlar hangi bahçede yaşadı?', opts:['Aden Bahçesi','Babil','Mısır','Kenan'], correct:0 },
+  { q:'Tanrı yedinci günde ne yaptı?', opts:['Hayvanları yarattı','Denizi ayırdı','Dinlendi','İnsanı yarattı'], correct:2 }
+];
+var quizIdx = 0, quizScore = 0, quizAnswered = false;
+function renderQuiz(){
+  var body = $('quizBody');
+  body.innerHTML = '';
+  $('quizResult').classList.add('hidden');
+  $('quizRetry').classList.add('hidden');
+  var item = QUIZ[quizIdx];
+  quizAnswered = false;
+  var q = document.createElement('p');
+  q.innerHTML = '<b>Soru ' + (quizIdx + 1) + '/5:</b> ' + item.q;
+  body.appendChild(q);
+  item.opts.forEach(function(opt, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'quiz-opt'; b.textContent = opt;
+    b.addEventListener('click', function(){
+      if(quizAnswered) return;
+      quizAnswered = true;
+      var btns = body.querySelectorAll('.quiz-opt');
+      btns.forEach(function(x){ x.disabled = true; });
+      if(i === item.correct){ b.classList.add('correct'); quizScore++; }
+      else { b.classList.add('wrong'); btns[item.correct].classList.add('correct'); }
+      var next = $('quizNext');
+      next.disabled = false;
+      next.textContent = (quizIdx === QUIZ.length - 1) ? 'Sonucu gör' : 'Sonraki soru';
+    });
+    body.appendChild(b);
+  });
+  $('quizNext').disabled = true;
+  $('quizNext').textContent = (quizIdx === QUIZ.length - 1) ? 'Sonucu gör' : 'Sonraki soru';
+}
+$('quizNext').addEventListener('click', function(){
+  if(quizIdx < QUIZ.length - 1){ quizIdx++; renderQuiz(); return; }
+  var res = $('quizResult');
+  res.classList.remove('hidden');
+  var msg = quizScore === 5 ? 'Harika! Hepsi doğru.' : (quizScore >= 3 ? 'Güzel! Biraz daha tekrar edelim.' : 'Tekrar dene — Yaratılış 1–2’yi oku, sonra gel.');
+  res.textContent = 'Sonuç: ' + quizScore + '/5 doğru. ' + msg;
+  res.className = 'status ' + (quizScore >= 3 ? 'ok' : 'warn');
+  $('quizNext').disabled = true;
+  $('quizRetry').classList.remove('hidden');
+});
+$('quizRetry').addEventListener('click', function(){ quizIdx = 0; quizScore = 0; renderQuiz(); });
+$('qaTest').addEventListener('click', function(){
+  $('quizCard').classList.remove('hidden');
+  quizIdx = 0; quizScore = 0; renderQuiz();
+  $('quizCard').scrollIntoView({ behavior:'smooth', block:'start' });
+});
 
-/* ---------- Video call (PeerJS, public broker for handshake only) ---------- */
+/* ---------- Quick access ---------- */
+$('qaHoca').addEventListener('click', function(){
+  applyRole('hoca', true);
+  showTab('home');
+  $('callCard').scrollIntoView({ behavior:'smooth', block:'start' });
+});
+$('qaDinleyici').addEventListener('click', function(){
+  applyRole('dinleyici', true);
+  showTab('home');
+  $('joinCodeInput').focus();
+  $('callCard').scrollIntoView({ behavior:'smooth', block:'start' });
+});
+$('qaVideo').addEventListener('click', function(){ enterPreview(); });
+
+/* ---------- Views: home / live / preview ---------- */
+function enterLive(isPreview){
+  previewMode = !!isPreview;
+  lessonStarted = !previewMode;
+  $('homeView').classList.add('hidden');
+  $('liveView').classList.remove('hidden');
+  $('liveTitle').textContent = previewMode ? 'Ders Önizleme' : 'Canlı Ders';
+  $('liveTimer').classList.toggle('hidden', previewMode);
+  $('liveCountWrap').classList.toggle('hidden', previewMode);
+  $('gallery').classList.toggle('hidden', previewMode);
+  $('liveDot').style.background = previewMode ? '#f59e0b' : '#22c55e';
+  $('endBtnLabel').textContent = previewMode ? 'Geri' : 'Ayrıl';
+  if(!previewMode){
+    createLocalTile();
+    startTimer();
+  }
+  updateTeacherPanel();
+  updateLessonButtons();
+  updateGrid();
+  window.scrollTo(0, 0);
+}
+function enterPreview(){ enterLive(true); }
+function exitLive(){
+  stopTimer();
+  previewMode = false;
+  $('liveView').classList.add('hidden');
+  $('homeView').classList.remove('hidden');
+  $('gallery').innerHTML = '';
+  tiles = {}; localTile = null;
+  updateTeacherPanel();
+}
+function exitPreview(){
+  previewMode = false;
+  $('wahaFrame').src = 'about:blank';
+  lessonOpen = false;
+  $('lessonTitleOut').textContent = 'Ders seçilmedi';
+  $('liveView').classList.add('hidden');
+  $('homeView').classList.remove('hidden');
+  updateLessonButtons();
+}
+
+/* ---------- Lesson timer ---------- */
+function startTimer(){
+  stopTimer();
+  lessonStartTs = Date.now();
+  lessonTimer = setInterval(function(){
+    var s = Math.floor((Date.now() - lessonStartTs) / 1000);
+    var h = ('0' + Math.floor(s / 3600)).slice(-2);
+    var m = ('0' + Math.floor((s % 3600) / 60)).slice(-2);
+    var ss = ('0' + (s % 60)).slice(-2);
+    $('liveTimer').textContent = h + ':' + m + ':' + ss;
+  }, 1000);
+}
+function stopTimer(){
+  if(lessonTimer){ clearInterval(lessonTimer); lessonTimer = null; }
+  $('liveTimer').textContent = '00:00:00';
+}
+
+/* ---------- Camera gallery: real participants only, adapts to count ---------- */
+var MIC_ON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
+var MIC_OFF_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>';
+function createTile(peerId, name, role, isLocal){
+  var tile = document.createElement('div');
+  tile.className = 'tile' + (isLocal ? ' self' : ' remote') + (role === 'hoca' ? ' teacher' : '');
+  var video = document.createElement('video');
+  video.autoplay = true; video.playsInline = true;
+  if(isLocal){ video.muted = true; }
+  var ph = document.createElement('div');
+  ph.className = 'tile-ph';
+  ph.textContent = (name || '?').charAt(0).toUpperCase();
+  var label = document.createElement('div');
+  label.className = 'tile-label';
+  var nameSpan = document.createElement('span');
+  nameSpan.textContent = name;
+  var micSpan = document.createElement('span');
+  micSpan.innerHTML = MIC_ON_SVG;
+  label.appendChild(nameSpan);
+  label.appendChild(micSpan);
+  tile.appendChild(video);
+  tile.appendChild(ph);
+  tile.appendChild(label);
+  $('gallery').appendChild(tile);
+  var t = { el:tile, video:video, nameEl:nameSpan, micEl:micSpan, phEl:ph };
+  if(!isLocal){ tiles[peerId] = t; }
+  updateGrid();
+  return t;
+}
+function createLocalTile(){
+  var name = myDisplayName + ' (Sen)';
+  localTile = createTile('self', name, myRole, true);
+  if(localStream){ localTile.video.srcObject = localStream; }
+  if(audioOnly){ localTile.el.classList.add('audio-only'); }
+  setTileMic('self', micOn);
+}
+function removeTile(peerId){
+  var t = tiles[peerId];
+  if(!t) return;
+  if(t.el.parentNode){ t.el.parentNode.removeChild(t.el); }
+  delete tiles[peerId];
+  delete remoteStreams[peerId];
+  updateGrid();
+}
+function setTileMic(peerId, on){
+  var t = (peerId === 'self') ? localTile : tiles[peerId];
+  if(!t) return;
+  t.micEl.innerHTML = on ? MIC_ON_SVG : MIC_OFF_SVG;
+  t.micEl.classList.toggle('mic-off', !on);
+}
+function setTileCam(peerId, on){
+  var t = (peerId === 'self') ? localTile : tiles[peerId];
+  if(!t) return;
+  t.el.classList.toggle('audio-only', !on);
+}
+function participantCount(){ return 1 + Object.keys(tiles).length; }
+function updateGrid(){
+  var n = participantCount();
+  var g = $('gallery');
+  g.classList.remove('g1', 'g2', 'g3');
+  g.classList.add(n <= 1 ? 'g1' : (n <= 6 ? 'g2' : 'g3'));
+  $('liveCountNum').textContent = String(n);
+  updateParticipantsUI();
+}
+function rosterEntry(id){
+  for(var i=0;i<roster.length;i++){ if(roster[i].id === id) return roster[i]; }
+  return null;
+}
+function rosterName(id){ var e = rosterEntry(id); return e ? e.name : 'Katılımcı'; }
+function rosterRole(id){ var e = rosterEntry(id); return e ? e.role : 'dinleyici'; }
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function updateParticipantsUI(){
+  var list = roster.length ? roster : [{ id:myPeerId, role:myRole, name:myDisplayName }];
+  $('partCount').textContent = String(list.length);
+  var box = $('participantsList');
+  box.innerHTML = '';
+  list.forEach(function(m){
+    var div = document.createElement('div');
+    div.className = 'part-item' + (m.role === 'hoca' ? ' teacher' : '');
+    var av = document.createElement('div');
+    av.className = 'part-avatar';
+    av.textContent = (m.name || '?').charAt(0).toUpperCase();
+    var nm = document.createElement('div');
+    nm.innerHTML = '<b>' + escapeHtml(m.name) + '</b>' + (m.role === 'hoca' ? ' <span class="badge gold">Hoca</span>' : '') + (m.id === myPeerId ? ' <span class="badge grey">Sen</span>' : '');
+    div.appendChild(av);
+    div.appendChild(nm);
+    box.appendChild(div);
+  });
+}
+
+/* ---------- PeerJS mesh room (up to 10 real participants) ---------- */
 var CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ';
 function makeCode(){
   var c = '';
   for(var i=0;i<6;i++){ c += CODE_LETTERS.charAt(Math.floor(Math.random()*CODE_LETTERS.length)); }
+  return c;
+}
+function randomSuffix(){
+  var c = '';
+  for(var i=0;i<4;i++){ c += CODE_LETTERS.charAt(Math.floor(Math.random()*CODE_LETTERS.length)); }
   return c;
 }
 function peerIdFor(code){ return 'ders-odasi-' + code.toUpperCase(); }
@@ -760,115 +1371,273 @@ function getLocalMedia(){
     : { video:{ width:{ideal:640}, height:{ideal:360} }, audio:true };
   return navigator.mediaDevices.getUserMedia(constraints).then(function(s){
     localStream = s;
-    $('localVideo').srcObject = s;
+    if(localTile){ localTile.video.srcObject = s; }
     applyWeakMode();
     return s;
   });
 }
-function setupDataConn(conn){
-  dataConn = conn;
-  conn.on('open', function(){
-    sendData({ type:'hello', role:myRole });
-    setStatus('Bağlantı kuruldu. Ders başlayabilir.', 'ok');
+function broadcast(obj){
+  Object.keys(dataConns).forEach(function(id){
+    var c = dataConns[id];
+    if(c && c.open){ try{ c.send(obj); }catch(e){} }
   });
-  conn.on('data', onDataMessage);
-  conn.on('close', function(){ dataConn = null; });
 }
-function sendData(obj){
-  if(dataConn && dataConn.open){ try{ dataConn.send(obj); }catch(e){} }
+function sendTo(id, obj){
+  var c = dataConns[id];
+  if(c && c.open){ try{ c.send(obj); }catch(e){} }
 }
-function onDataMessage(msg){
+function setupDataConn(conn){
+  var pid = conn.peer;
+  var existing = dataConns[pid];
+  if(existing && existing !== conn){
+    /* Duplicate data connection: the smaller peer id keeps its own, the other yields. */
+    if(myPeerId < pid){ try{ conn.close(); }catch(e){} return; }
+    try{ existing.close(); }catch(e){}
+  }
+  dataConns[pid] = conn;
+  conn.on('open', function(){
+    if(!isHost && pid === hostId){
+      sendTo(hostId, { type:'hello', role:myRole, name:myName() });
+    }
+  });
+  conn.on('data', function(msg){ onDataMessage(pid, msg); });
+  conn.on('close', function(){
+    if(dataConns[pid] !== conn) return;
+    delete dataConns[pid];
+    handlePeerConnClosed(pid);
+  });
+  conn.on('error', function(){});
+}
+function callPeer(pid){
+  if(mediaCalls[pid] || pendingCalls[pid]) return;
+  if(!localStream) return;
+  var call = peer.call(pid, localStream);
+  pendingCalls[pid] = call;
+  attachCall(call);
+}
+function attachCall(call){
+  var pid = call.peer;
+  mediaCalls[pid] = call;
+  call.on('stream', function(remoteStream){
+    if(mediaCalls[pid] !== call) return;
+    delete pendingCalls[pid];
+    remoteStreams[pid] = remoteStream;
+    var t = tiles[pid];
+    if(!t){ t = createTile(pid, rosterName(pid), rosterRole(pid), false); }
+    t.video.srcObject = remoteStream;
+    if(screenSharerId === pid){ showLessonScreen(remoteStream); }
+    startNetWatch();
+  });
+  call.on('close', function(){
+    if(mediaCalls[pid] === call){ delete mediaCalls[pid]; }
+    delete pendingCalls[pid];
+    removeTile(pid);
+  });
+  call.on('error', function(){
+    if(mediaCalls[pid] === call){ delete mediaCalls[pid]; }
+    delete pendingCalls[pid];
+  });
+}
+function handleIncomingCall(call){
+  var pid = call.peer;
+  var mine = mediaCalls[pid];
+  var pend = pendingCalls[pid];
+  if(mine || pend){
+    /* One call per pair: the smaller peer id wins the initiation race. */
+    if(myPeerId < pid){
+      try{ call.close(); }catch(e){}
+      return;
+    }
+    if(mine){ delete mediaCalls[pid]; try{ mine.close(); }catch(e){} }
+    if(pend){ delete pendingCalls[pid]; try{ pend.close(); }catch(e){} }
+  }
+  try{ call.answer(localStream); }catch(e){ return; }
+  attachCall(call);
+}
+function closeMedia(pid){
+  var c = mediaCalls[pid];
+  if(c){ delete mediaCalls[pid]; try{ c.close(); }catch(e){} }
+  var p = pendingCalls[pid];
+  if(p){ delete pendingCalls[pid]; try{ p.close(); }catch(e){} }
+}
+function closeData(pid){
+  var c = dataConns[pid];
+  if(c){ delete dataConns[pid]; try{ c.close(); }catch(e){} }
+}
+function assignName(role, prefName){
+  if(role === 'hoca'){ return prefName || 'Hoca'; }
+  var n = 0;
+  roster.forEach(function(m){ if(m.role !== 'hoca') n++; });
+  return 'Dinleyici ' + (n + 1);
+}
+var lessonOpen = false;
+var screenSharerId = null;
+function onDataMessage(pid, msg){
   if(!msg || !msg.type) return;
-  if(msg.type === 'hello'){ peerRole = msg.role; $('remoteLabel').textContent = (msg.role === 'hoca') ? 'Hoca' : 'Dinleyici'; $('cornerTag').textContent = (msg.role === 'hoca') ? 'Hoca' : 'Dinleyici'; }
-  if(msg.type === 'chat'){ addChat(msg.from || 'Karşı taraf', msg.text); }
+  if(msg.type === 'hello'){
+    if(!isHost) return;
+    if(roster.length >= MAX_PEOPLE){
+      sendTo(pid, { type:'full' });
+      closeData(pid);
+      return;
+    }
+    var name = assignName(msg.role, msg.name);
+    roster.push({ id:pid, role:msg.role, name:name });
+    broadcast({ type:'roster', roster:roster });
+    broadcast({ type:'chat', from:'Sistem', text:name + ' katıldı.' });
+    addChat('Sistem', name + ' katıldı.');
+    if(lessonOpen){ sendTo(pid, { type:'lesson', set:currentSet, lesson:currentLesson }); }
+    sendTo(pid, { type:'control', mode:controlMode });
+    updateGrid();
+    return;
+  }
+  if(msg.type === 'roster'){
+    roster = (msg.roster || []).slice();
+    roster.forEach(function(m){
+      if(m.id === myPeerId){
+        myDisplayName = m.name;
+        if(localTile){ localTile.nameEl.textContent = myDisplayName + ' (Sen)'; localTile.phEl.textContent = (myDisplayName || '?').charAt(0).toUpperCase(); }
+      }
+    });
+    syncRosterPeers();
+    updateParticipantsUI();
+    updateGrid();
+    return;
+  }
+  if(msg.type === 'chat'){ addChat(msg.from || 'Katılımcı', msg.text); return; }
   if(msg.type === 'lesson'){
-    /* Teacher's lesson only forces the listener's page when control is with the teacher. */
     if(myRole === 'dinleyici' && controlMode === 'bende'){
       setLesson(msg.set, msg.lesson, false);
     }
+    return;
   }
-  if(msg.type === 'control'){ applyControl(msg.mode, false); }
-  if(msg.type === 'screen'){ setStatus(msg.sharing ? 'Karşı taraf ekran paylaşıyor.' : 'Ekran paylaşımı bitti.', ''); }
+  if(msg.type === 'control'){ applyControl(msg.mode, false); return; }
+  if(msg.type === 'screen'){
+    if(msg.sharing){ screenSharerId = pid; showLessonScreen(remoteStreams[pid]); }
+    else if(screenSharerId === pid){ screenSharerId = null; hideLessonScreen(); }
+    return;
+  }
+  if(msg.type === 'mic'){ setTileMic(pid, !!msg.on); return; }
+  if(msg.type === 'cam'){ setTileCam(pid, !!msg.on); return; }
+  if(msg.type === 'full'){ setStatus('Oda dolu (10 kişi).', 'warn'); leaveRoom(); return; }
+  if(msg.type === 'room-ended'){ setStatus('Hoca dersi bitirdi.', ''); cleanupLocal(); exitLive(); return; }
 }
-function attachCall(call){
-  mediaCall = call;
-  call.on('stream', function(remoteStream){
-    $('remoteVideo').srcObject = remoteStream;
-    $('cornerRemoteVideo').srcObject = remoteStream;
-    lessonStarted = true;
-    updateLessonButtons();
-    setStatus('Görüşme başladı. İyi dersler!', 'ok');
-    $('hangupBtn').classList.remove('hidden');
-    startNetWatch();
+function syncRosterPeers(){
+  var ids = {};
+  roster.forEach(function(m){ ids[m.id] = m; });
+  Object.keys(tiles).forEach(function(pid){
+    if(!ids[pid]){ removeTile(pid); closeMedia(pid); closeData(pid); }
   });
-  call.on('close', function(){ onCallEnded(); });
-  call.on('error', function(){ setStatus('Görüşme hatası. Tekrar dene.', 'warn'); });
+  roster.forEach(function(m){
+    if(m.id === myPeerId) return;
+    if(!dataConns[m.id] && myPeerId < m.id){
+      try{ var c = peer.connect(m.id, { reliable:true }); setupDataConn(c); }catch(e){}
+    }
+    var shouldCall = (myPeerId < m.id) || (!isHost && m.id === hostId);
+    if(shouldCall && !mediaCalls[m.id] && !pendingCalls[m.id]){ callPeer(m.id); }
+  });
 }
-function onCallEnded(){
-  mediaCall = null;
-  lessonStarted = false;
-  updateLessonButtons();
-  $('hangupBtn').classList.add('hidden');
-  setStatus('Görüşme bitti.', '');
+function handlePeerConnClosed(pid){
+  if(!isHost && pid === hostId){ hostGone(); return; }
+  removeTile(pid);
+  if(isHost){
+    var idx = -1, nm = null;
+    for(var i=0;i<roster.length;i++){ if(roster[i].id === pid){ idx = i; nm = roster[i].name; break; } }
+    if(idx >= 0){
+      roster.splice(idx, 1);
+      broadcast({ type:'roster', roster:roster });
+      if(nm){ broadcast({ type:'chat', from:'Sistem', text:nm + ' ayrıldı.' }); addChat('Sistem', nm + ' ayrıldı.'); }
+    }
+  }
+  updateGrid();
 }
-function endCall(){
-  try{ if(mediaCall) mediaCall.close(); }catch(e){}
-  try{ if(dataConn) dataConn.close(); }catch(e){}
+function hostGone(){
+  setStatus('Hoca dersi bitirdi veya bağlantı koptu.', 'warn');
+  cleanupLocal();
+  exitLive();
+}
+function cleanupLocal(){
+  Object.keys(dataConns).forEach(function(id){ try{ dataConns[id].close(); }catch(e){} });
+  Object.keys(mediaCalls).forEach(function(id){ try{ mediaCalls[id].close(); }catch(e){} });
+  dataConns = {}; mediaCalls = {}; pendingCalls = {};
+  roster = []; remoteStreams = {};
+  if(screenStream){ screenStream.getTracks().forEach(function(t){ t.stop(); }); screenStream = null; }
+  sharingScreen = false; screenSharerId = null;
   try{ if(peer) peer.destroy(); }catch(e){}
-  peer = null; dataConn = null; mediaCall = null;
+  peer = null; myPeerId = null; hostId = null; isHost = false; roomCode = null;
   if(localStream){ localStream.getTracks().forEach(function(t){ t.stop(); }); localStream = null; }
-  $('localVideo').srcObject = null;
-  $('remoteVideo').srcObject = null;
-  $('cornerRemoteVideo').srcObject = null;
+  lessonStarted = false;
   $('codeDisplay').classList.add('hidden');
   $('codeHint').classList.add('hidden');
-  onCallEnded();
+  $('wahaFrame').src = 'about:blank';
+  lessonOpen = false;
+  hideLessonScreen();
+  updateLessonButtons();
 }
+function endCall(){
+  if(isHost){ broadcast({ type:'room-ended' }); }
+  cleanupLocal();
+  exitLive();
+  setStatus('Ders bitti. Yeni ders için tekrar başlat.', '');
+}
+function leaveRoom(){ cleanupLocal(); exitLive(); }
 
-$('startBtn').addEventListener('click', function(){
+function startRoom(){
+  if(lessonStarted || previewMode){ return; }
   setStatus('Kamera açılıyor...', '');
   getLocalMedia().then(function(stream){
     var code = makeCode();
-    peer = new Peer(peerIdFor(code));
+    roomCode = code;
+    myPeerId = peerIdFor(code);
+    hostId = myPeerId;
+    isHost = true;
+    peer = new Peer(myPeerId);
     peer.on('open', function(){
+      myDisplayName = myName();
+      roster = [{ id:myPeerId, role:myRole, name:myDisplayName }];
       $('codeDisplay').textContent = code;
       $('codeDisplay').classList.remove('hidden');
       $('codeHint').classList.remove('hidden');
-      setStatus('Kod hazır: ' + code + ' — karşı tarafın katılmasını bekliyorsun.', 'ok');
+      setStatus('Kod hazır: ' + code + ' — katılımcıların katılmasını bekliyorsun.', 'ok');
+      enterLive(false);
     });
     peer.on('connection', function(conn){ setupDataConn(conn); });
-    peer.on('call', function(call){
-      call.answer(stream);
-      attachCall(call);
-    });
+    peer.on('call', function(call){ handleIncomingCall(call); });
     peer.on('error', function(err){
       setStatus('Bağlantı hatası: ' + (err && err.type ? err.type : 'bilinmiyor') + '. Tekrar dene.', 'warn');
     });
   }).catch(function(){
     setStatus('Kamera/mikrofon açılamadı. Tarayıcı izni gerekli.', 'warn');
   });
-});
-
-$('joinBtn').addEventListener('click', function(){
+}
+function joinRoom(){
   var code = $('joinCodeInput').value.trim().toUpperCase();
   if(code.length !== 6){ setStatus('6 harfli kodu yaz.', 'warn'); return; }
   setStatus('Derse katılınıyor...', '');
   getLocalMedia().then(function(stream){
-    peer = new Peer();
+    roomCode = code;
+    hostId = peerIdFor(code);
+    myPeerId = hostId + '-' + randomSuffix();
+    isHost = false;
+    peer = new Peer(myPeerId);
     peer.on('open', function(){
-      var conn = peer.connect(peerIdFor(code), { reliable:true });
+      var conn = peer.connect(hostId, { reliable:true });
       setupDataConn(conn);
-      var call = peer.call(peerIdFor(code), stream);
-      attachCall(call);
+      enterLive(false);
     });
+    peer.on('call', function(call){ handleIncomingCall(call); });
     peer.on('error', function(err){
       setStatus('Katılınamadı: ' + (err && err.type ? err.type : 'kod yanlış olabilir') + '.', 'warn');
     });
   }).catch(function(){
     setStatus('Kamera/mikrofon açılamadı. Tarayıcı izni gerekli.', 'warn');
   });
+}
+$('startBtn').addEventListener('click', function(){
+  applyRole('hoca', true);
+  startRoom();
 });
-$('hangupBtn').addEventListener('click', function(){ endCall(); });
+$('joinBtn').addEventListener('click', joinRoom);
 
 /* ---------- Mic / camera / audio-only / weak internet ---------- */
 function toggleTrack(kind, on){
@@ -877,78 +1646,132 @@ function toggleTrack(kind, on){
     if(t.kind === kind){ t.enabled = on; }
   });
 }
-function syncMediaButtons(){
-  $('micBtn').textContent = '🎙 Mikrofon: ' + (micOn ? 'Açık' : 'Kapalı');
-  $('camBtn').textContent = '📷 Kamera: ' + (camOn ? 'Açık' : 'Kapalı');
-  $('bottomMicBtn').textContent = '🎙 Mikrofon: ' + (micOn ? 'Açık' : 'Kapalı');
-  $('bottomCamBtn').textContent = '📷 Kamera: ' + (camOn ? 'Açık' : 'Kapalı');
+function setBtnIcon(btn, off){
+  var on = btn.querySelector('.ic-on'), of = btn.querySelector('.ic-off');
+  if(on) on.style.display = off ? 'none' : '';
+  if(of) of.style.display = off ? '' : 'none';
+  btn.classList.toggle('off', off);
 }
-function toggleMic(){ micOn = !micOn; toggleTrack('audio', micOn); syncMediaButtons(); }
+function syncMediaButtons(){
+  setBtnIcon($('micBtn'), !micOn);
+  setBtnIcon($('camBtn'), !camOn);
+  $('barMicBtn').querySelector('span').textContent = 'Mikrofon: ' + (micOn ? 'Açık' : 'Kapalı');
+  $('barCamBtn').querySelector('span').textContent = 'Kamera: ' + (camOn ? 'Açık' : 'Kapalı');
+}
+function toggleMic(){
+  micOn = !micOn;
+  toggleTrack('audio', micOn);
+  broadcast({ type:'mic', on:micOn });
+  setTileMic('self', micOn);
+  syncMediaButtons();
+}
 function toggleCam(){
   camOn = !camOn;
-  if(audioOnly && camOn){ audioOnly = false; $('audioOnlyBtn').textContent = '🔇 Sadece ses'; $('localWrap').classList.remove('audio-only'); $('remoteWrap').classList.remove('audio-only'); }
+  if(audioOnly && camOn){
+    audioOnly = false;
+    $('audioOnlyBtn').textContent = 'Sadece ses';
+    if(localTile){ localTile.el.classList.remove('audio-only'); }
+  }
   toggleTrack('video', camOn);
+  broadcast({ type:'cam', on:camOn });
+  setTileCam('self', camOn);
   syncMediaButtons();
 }
 $('micBtn').addEventListener('click', toggleMic);
 $('barMicBtn').addEventListener('click', toggleMic);
-$('bottomMicBtn').addEventListener('click', toggleMic);
 $('camBtn').addEventListener('click', toggleCam);
 $('barCamBtn').addEventListener('click', toggleCam);
-$('bottomCamBtn').addEventListener('click', toggleCam);
 $('audioOnlyBtn').addEventListener('click', function(){
   audioOnly = !audioOnly;
-  if(audioOnly){ camOn = false; toggleTrack('video', false); $('audioOnlyBtn').textContent = '🔊 Görüntüyü aç'; }
-  else { camOn = true; toggleTrack('video', true); $('audioOnlyBtn').textContent = '🔇 Sadece ses'; }
-  $('localWrap').classList.toggle('audio-only', audioOnly);
-  $('remoteWrap').classList.toggle('audio-only', audioOnly);
+  if(audioOnly){
+    camOn = false;
+    toggleTrack('video', false);
+    $('audioOnlyBtn').textContent = 'Görüntüyü aç';
+  } else {
+    camOn = true;
+    toggleTrack('video', true);
+    $('audioOnlyBtn').textContent = 'Sadece ses';
+  }
+  if(localTile){ localTile.el.classList.toggle('audio-only', audioOnly); }
+  broadcast({ type:'cam', on:!audioOnly });
+  setTileCam('self', !audioOnly);
   syncMediaButtons();
 });
 function applyWeakMode(){
+  var small = weakMode || degraded;
+  if(localTile){ localTile.video.classList.toggle('small', small); }
+  Object.keys(tiles).forEach(function(id){ tiles[id].video.classList.toggle('small', small); });
   if(!localStream) return;
   var vt = null;
   localStream.getVideoTracks().forEach(function(t){ vt = t; });
   if(!vt || !vt.applyConstraints) return;
-  var c = (weakMode || degraded)
+  var c = small
     ? { width:{ideal:320}, height:{ideal:240}, frameRate:{ideal:10} }
     : { width:{ideal:640}, height:{ideal:360}, frameRate:{ideal:24} };
   vt.applyConstraints(c).catch(function(){});
-  $('remoteVideo').classList.toggle('small', weakMode || degraded);
-  $('cornerRemoteVideo').classList.toggle('small', weakMode || degraded);
 }
 $('weakBtn').addEventListener('click', function(){
   weakMode = !weakMode;
-  $('weakBtn').textContent = weakMode ? '📶 Zayıf internet modu: Açık' : '📶 Zayıf internet modu';
+  $('weakBtn').textContent = weakMode ? 'Zayıf internet modu: Açık' : 'Zayıf internet modu';
   applyWeakMode();
 });
 var netTimer = null;
 function startNetWatch(){
   if(netTimer) return;
   netTimer = setInterval(function(){
-    if(!mediaCall || !mediaCall.peerConnection) return;
-    try{
-      mediaCall.peerConnection.getStats().then(function(stats){
-        var bad = false;
-        stats.forEach(function(r){
-          if(r.type === 'candidate-pair' && r.state === 'succeeded' && r.currentRoundTripTime && r.currentRoundTripTime > 0.6){ bad = true; }
-          if(r.type === 'inbound-rtp' && r.kind === 'video' && r.packetsLost && r.packetsReceived && (r.packetsLost / (r.packetsLost + r.packetsReceived)) > 0.1){ bad = true; }
-        });
-        if(bad && !degraded){
-          degraded = true;
-          applyWeakMode();
-          $('netHint').textContent = 'Bağlantı zayıfladı — görüntü kendiliğinden küçültüldü.';
-        } else if(!bad && degraded && !weakMode){
-          degraded = false;
-          applyWeakMode();
-          $('netHint').textContent = 'Bağlantı düzeldi — görüntü normale döndü.';
-        }
-      }).catch(function(){});
-    }catch(e){}
+    var pcs = [];
+    Object.keys(mediaCalls).forEach(function(id){
+      var call = mediaCalls[id];
+      if(call && call.peerConnection){ pcs.push(call.peerConnection); }
+    });
+    if(!pcs.length) return;
+    pcs.forEach(function(pc){
+      try{
+        pc.getStats().then(function(stats){
+          var bad = false;
+          stats.forEach(function(r){
+            if(r.type === 'candidate-pair' && r.state === 'succeeded' && r.currentRoundTripTime && r.currentRoundTripTime > 0.6){ bad = true; }
+            if(r.type === 'inbound-rtp' && r.kind === 'video' && r.packetsLost && r.packetsReceived && (r.packetsLost / (r.packetsLost + r.packetsReceived)) > 0.1){ bad = true; }
+          });
+          if(bad && !degraded){
+            degraded = true;
+            applyWeakMode();
+            $('netHint').textContent = 'Bağlantı zayıfladı — görüntü kendiliğinden küçültüldü.';
+          } else if(!bad && degraded && !weakMode){
+            degraded = false;
+            applyWeakMode();
+            $('netHint').textContent = 'Bağlantı düzeldi — görüntü normale döndü.';
+          }
+        }).catch(function(){});
+      }catch(e){}
+    });
   }, 10000);
 }
 
 /* ---------- Screen sharing (teacher, computer only) ---------- */
-$('shareBtn').addEventListener('click', function(){
+function replaceVideoTrackOnAll(track){
+  Object.keys(mediaCalls).forEach(function(id){
+    var call = mediaCalls[id];
+    if(call && call.peerConnection){
+      call.peerConnection.getSenders().forEach(function(sd){
+        if(sd.track && sd.track.kind === 'video'){ try{ sd.replaceTrack(track); }catch(e){} }
+      });
+    }
+  });
+}
+function showLessonScreen(stream){
+  var v = $('lessonScreenVideo');
+  if(stream){ v.srcObject = stream; }
+  v.classList.remove('hidden');
+  $('wahaFrame').classList.add('hidden');
+}
+function hideLessonScreen(){
+  var v = $('lessonScreenVideo');
+  v.classList.add('hidden');
+  v.srcObject = null;
+  $('wahaFrame').classList.remove('hidden');
+}
+function startSharing(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
     setStatus('Bu tarayıcı ekran paylaşımına izin vermiyor. Bilgisayardan dene.', 'warn');
     return;
@@ -957,43 +1780,42 @@ $('shareBtn').addEventListener('click', function(){
     screenStream = s;
     sharingScreen = true;
     var track = s.getVideoTracks()[0];
-    if(mediaCall && mediaCall.peerConnection){
-      var sender = null;
-      mediaCall.peerConnection.getSenders().forEach(function(sd){ if(sd.track && sd.track.kind === 'video'){ sender = sd; } });
-      if(sender){ sender.replaceTrack(track); }
-    }
-    $('localVideo').srcObject = s;
+    replaceVideoTrackOnAll(track);
+    if(localTile){ localTile.video.srcObject = s; }
+    showLessonScreen(s);
     $('shareBtn').classList.add('hidden');
     $('stopShareBtn').classList.remove('hidden');
-    sendData({ type:'screen', sharing:true });
+    broadcast({ type:'screen', sharing:true });
     setStatus('Ekran paylaşılıyor.', 'ok');
     track.addEventListener('ended', stopSharing);
   }).catch(function(){
     setStatus('Ekran paylaşımı iptal edildi.', 'warn');
   });
-});
+}
 function stopSharing(){
   sharingScreen = false;
+  screenSharerId = null;
   if(screenStream){ screenStream.getTracks().forEach(function(t){ t.stop(); }); screenStream = null; }
   if(localStream){
     var camTrack = localStream.getVideoTracks()[0];
-    if(mediaCall && mediaCall.peerConnection && camTrack){
-      mediaCall.peerConnection.getSenders().forEach(function(sd){ if(sd.track && sd.track.kind === 'video'){ sd.replaceTrack(camTrack); } });
-    }
-    $('localVideo').srcObject = localStream;
+    if(camTrack){ replaceVideoTrackOnAll(camTrack); }
+    if(localTile){ localTile.video.srcObject = localStream; }
   }
+  hideLessonScreen();
   $('shareBtn').classList.remove('hidden');
   $('stopShareBtn').classList.add('hidden');
-  sendData({ type:'screen', sharing:false });
+  broadcast({ type:'screen', sharing:false });
   setStatus('Ekran paylaşımı bitti.', '');
 }
+$('shareBtn').addEventListener('click', startSharing);
+$('liveShareBtn').addEventListener('click', startSharing);
 $('stopShareBtn').addEventListener('click', stopSharing);
 
 /* ---------- Audio lesson recording ---------- */
 $('recordBtn').addEventListener('click', function(){
   if(recorder && recorder.state === 'recording'){
     recorder.stop();
-    $('recordBtn').textContent = '● Kaydı başlat';
+    $('recordBtn').textContent = 'Kaydı başlat';
     return;
   }
   if(!localStream){ setStatus('Kayıt için önce dersi başlat ya da katıl.', 'warn'); return; }
@@ -1014,7 +1836,7 @@ $('recordBtn').addEventListener('click', function(){
     setStatus('Kayıt hazır — "Kaydı indir"e bas.', 'ok');
   };
   recorder.start();
-  $('recordBtn').textContent = '■ Kaydı durdur';
+  $('recordBtn').textContent = 'Kaydı durdur';
   setStatus('Kayıt başladı.', 'ok');
 });
 
@@ -1034,12 +1856,11 @@ function sendChat(){
   var text = input.value.trim();
   if(!text) return;
   addChat('Sen', text);
-  sendData({ type:'chat', from:(myRole === 'hoca' ? 'Hoca' : 'Dinleyici'), text:text });
+  broadcast({ type:'chat', from:myDisplayName, text:text });
   input.value = '';
 }
 $('chatSend').addEventListener('click', sendChat);
 $('chatInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ sendChat(); } });
-
 
 /* ---------- Lesson picker + in-page Waha lesson ---------- */
 function buildSetOptions(){
@@ -1068,7 +1889,7 @@ function buildLessonOptions(){
 }
 function updateLessonRef(){
   var l = findLesson(currentSet, currentLesson);
-  $('lessonRef').textContent = l ? ('📖 ' + l.ref) : '';
+  $('lessonRef').textContent = l ? (l.ref) : '';
 }
 $('setSelect').addEventListener('change', function(){
   currentSet = $('setSelect').value;
@@ -1080,7 +1901,7 @@ $('lessonSelect').addEventListener('change', function(){
   currentLesson = parseInt($('lessonSelect').value, 10);
   updateLessonRef();
 });
-function setLesson(setCode, n, broadcast){
+function setLesson(setCode, n, broadcastIt){
   var l = findLesson(setCode, n);
   if(!l) return;
   currentSet = setCode;
@@ -1089,20 +1910,21 @@ function setLesson(setCode, n, broadcast){
   buildLessonOptions();
   var s = findSet(setCode);
   $('wahaFrame').src = lessonUrl(setCode, n);
-  $('lessonViewCard').classList.remove('hidden');
-  $('lessonTitleOut').textContent = '— ' + s.name + ' · Ders ' + n + ': ' + l.name;
+  lessonOpen = true;
+  $('lessonTitleOut').textContent = s.name + ' · Ders ' + n + ': ' + l.name;
   updatePrevNext();
-  if(broadcast){ sendData({ type:'lesson', set:setCode, lesson:n }); }
+  if(broadcastIt){ broadcast({ type:'lesson', set:setCode, lesson:n }); }
 }
 function updatePrevNext(){
   var s = findSet(currentSet);
   var idx = -1;
   for(var i=0;i<s.lessons.length;i++){ if(s.lessons[i].n === currentLesson){ idx = i; break; } }
   var hasPrev = idx > 0, hasNext = idx >= 0 && idx < s.lessons.length - 1;
-  $('prevBtn').disabled = !lessonStarted || !hasPrev;
-  $('nextBtn').disabled = !lessonStarted || !hasNext;
-  $('barPrevBtn').disabled = !lessonStarted || !hasPrev;
-  $('barNextBtn').disabled = !lessonStarted || !hasNext;
+  var on = lessonStarted || previewMode;
+  $('prevBtn').disabled = !on || !hasPrev;
+  $('nextBtn').disabled = !on || !hasNext;
+  $('barPrevBtn').disabled = !on || !hasPrev;
+  $('barNextBtn').disabled = !on || !hasNext;
 }
 function stepLesson(dir){
   var s = findSet(currentSet);
@@ -1118,19 +1940,20 @@ $('nextBtn').addEventListener('click', function(){ stepLesson(1); });
 $('barPrevBtn').addEventListener('click', function(){ stepLesson(-1); });
 $('barNextBtn').addEventListener('click', function(){ stepLesson(1); });
 function updateLessonButtons(){
-  var on = lessonStarted;
+  var on = lessonStarted || previewMode;
   $('openLessonBtn').disabled = !on;
   $('shareBtn').disabled = !on;
   $('lessonNote').classList.toggle('show', !on);
   $('shareNote').classList.toggle('show', !on);
   updatePrevNext();
+  updateTeacherPanel();
 }
 buildSetOptions();
 buildLessonOptions();
 updateLessonButtons();
 
 /* ---------- Control mode ---------- */
-function applyControl(mode, broadcast){
+function applyControl(mode, broadcastIt){
   controlMode = mode;
   var bende = (mode === 'bende');
   $('controlBendeBtn').classList.toggle('active-bende', bende);
@@ -1138,55 +1961,43 @@ function applyControl(mode, broadcast){
   $('controlStatus').textContent = bende
     ? 'Kontrol: hocada — dinleyici sadece izliyor, işlem yapamıyor.'
     : 'Kontrol: öğrencide — herkes istediği gibi bakabilir.';
-  /* View-only overlay applies to the listener when the teacher holds control. */
   var locked = (myRole === 'dinleyici' && bende);
   $('viewOnlyOverlay').classList.toggle('show', locked);
-  if(broadcast){ sendData({ type:'control', mode:mode }); }
+  if(broadcastIt){ broadcast({ type:'control', mode:mode }); }
 }
 $('controlBendeBtn').addEventListener('click', function(){ applyControl('bende', true); });
 $('controlOgrenciBtn').addEventListener('click', function(){ applyControl('ogrencide', true); });
 
-/* ---------- Corner video: drag, size, hide, PiP ---------- */
-(function(){
-  var el = $('cornerVideo');
-  var sx=0, sy=0, ox=0, oy=0, dragging=false;
-  el.addEventListener('pointerdown', function(e){
-    if(e.target.tagName === 'BUTTON') return;
-    if(document.body.classList.contains('computer-view')) return;
-    dragging = true;
-    sx = e.clientX; sy = e.clientY;
-    var r = el.getBoundingClientRect();
-    ox = r.left; oy = r.top;
-    el.style.position = 'fixed';
-    el.style.left = ox + 'px'; el.style.top = oy + 'px';
-    el.style.right = 'auto'; el.style.bottom = 'auto';
-    el.setPointerCapture(e.pointerId);
-  });
-  el.addEventListener('pointermove', function(e){
-    if(!dragging) return;
-    el.style.left = (ox + e.clientX - sx) + 'px';
-    el.style.top = (oy + e.clientY - sy) + 'px';
-  });
-  el.addEventListener('pointerup', function(){ dragging = false; });
-})();
-$('cornerSizeBtn').addEventListener('click', function(){
-  var el = $('cornerVideo');
-  el.classList.toggle('big');
-  $('cornerSizeBtn').textContent = el.classList.contains('big') ? '⤡ Küçült' : '⤢ Büyüt';
-});
-$('cornerHideBtn').addEventListener('click', function(){
-  cornerHidden = !cornerHidden;
-  $('cornerRemoteVideo').style.display = cornerHidden ? 'none' : 'block';
-  $('cornerHideBtn').textContent = cornerHidden ? '👁 Göster' : '🙈 Gizle';
-});
+/* ---------- PiP ---------- */
 $('pipBtn').addEventListener('click', function(){
-  var v = $('cornerRemoteVideo');
+  var v = null;
+  var sv = $('lessonScreenVideo');
+  if(!sv.classList.contains('hidden') && sv.srcObject){ v = sv; }
+  else {
+    var ids = Object.keys(tiles);
+    if(ids.length && tiles[ids[0]].video.srcObject){ v = tiles[ids[0]].video; }
+    else if(localTile){ v = localTile.video; }
+  }
+  if(!v) return;
   try{
     if(document.pictureInPictureElement){ document.exitPictureInPicture(); return; }
     if(v.requestPictureInPicture){ v.requestPictureInPicture().catch(function(){}); }
     else if(v.webkitSetPresentationMode){ v.webkitSetPresentationMode('picture-in-picture'); }
   }catch(e){}
 });
+
+/* ---------- Participants + more popovers ---------- */
+$('participantsBtn').addEventListener('click', function(){
+  updateParticipantsUI();
+  $('morePanel').classList.add('hidden');
+  $('participantsPanel').classList.toggle('hidden');
+});
+$('partCloseBtn').addEventListener('click', function(){ $('participantsPanel').classList.add('hidden'); });
+$('moreBtn').addEventListener('click', function(){
+  $('participantsPanel').classList.add('hidden');
+  $('morePanel').classList.toggle('hidden');
+});
+$('moreCloseBtn').addEventListener('click', function(){ $('morePanel').classList.add('hidden'); });
 
 /* ---------- Computer view + rotate screen ---------- */
 var computerView = false;
@@ -1198,7 +2009,8 @@ function syncRotate(){
 function setComputerView(on){
   computerView = on;
   document.body.classList.toggle('computer-view', on);
-  $('computerBtn').textContent = on ? '📱 Telefon görünümü' : '💻 Bilgisayar görünümü';
+  $('computerBtn').textContent = on ? 'Telefon görünümü' : 'Bilgisayar görünümü';
+  $('computerBtn2').textContent = on ? 'Telefon görünümü' : 'Bilgisayar görünümü';
   if(on){
     try{
       if(screen.orientation && screen.orientation.lock){
@@ -1214,20 +2026,21 @@ function setComputerView(on){
   syncRotate();
 }
 $('computerBtn').addEventListener('click', function(){ setComputerView(!computerView); });
+$('computerBtn2').addEventListener('click', function(){ setComputerView(!computerView); });
 $('backToPhoneBtn').addEventListener('click', function(){ setComputerView(false); });
 if(portraitMQ.addEventListener){ portraitMQ.addEventListener('change', syncRotate); }
 else if(portraitMQ.addListener){ portraitMQ.addListener(syncRotate); }
 window.addEventListener('orientationchange', function(){ setTimeout(syncRotate, 300); });
 
 /* ---------- End lesson (confirm first) ---------- */
-$('endBtn').addEventListener('click', function(){ $('endDialog').classList.add('show'); });
+$('endBtn').addEventListener('click', function(){
+  if(previewMode){ exitPreview(); return; }
+  $('endDialog').classList.add('show');
+});
 $('endNo').addEventListener('click', function(){ $('endDialog').classList.remove('show'); });
 $('endYes').addEventListener('click', function(){
   $('endDialog').classList.remove('show');
   endCall();
-  $('lessonViewCard').classList.add('hidden');
-  $('wahaFrame').src = 'about:blank';
-  setStatus('Ders bitti. Yeni ders için tekrar başlat.', '');
 });
 
 /* ---------- Init: role from ?rol (this opening only) / saved role ---------- */
@@ -1244,6 +2057,7 @@ $('endYes').addEventListener('click', function(){
   applyControl('ogrencide', false);
   syncMediaButtons();
   syncRotate();
+  updateGrid();
 })();
 </script>
 </body>
