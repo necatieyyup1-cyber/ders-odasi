@@ -266,6 +266,7 @@ textarea{min-height:90px; resize:vertical}
   position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
   font-size:34px; font-weight:800; color:#94a3b8;
 }
+.tile.has-video .tile-ph{display:none}
 .tile-label{
   position:absolute; left:8px; bottom:8px; display:inline-flex; align-items:center; gap:6px;
   background:rgba(0,0,0,.6); color:#fff; font-size:12px; font-weight:700;
@@ -979,7 +980,7 @@ var roster = []; /* host authoritative: [{id, role, name}] */
 var tiles = {}; /* peerId -> {el, video, nameEl, micEl, phEl} */
 var localTile = null;
 var localStream = null, screenStream = null, sharingScreen = false;
-var lessonStarted = false, previewMode = false;
+var lessonStarted = false, previewMode = false, roomStarting = false;
 var currentSet = '01.021', currentLesson = 1;
 var controlMode = 'ogrencide'; /* 'bende' | 'ogrencide' */
 var micOn = true, camOn = true, audioOnly = false, weakMode = false, degraded = false;
@@ -1267,6 +1268,9 @@ function createTile(peerId, name, role, isLocal){
   var video = document.createElement('video');
   video.autoplay = true; video.playsInline = true;
   if(isLocal){ video.muted = true; }
+  video.addEventListener('playing', function(){ tile.classList.add('has-video'); });
+  video.addEventListener('pause', function(){ tile.classList.remove('has-video'); });
+  video.addEventListener('emptied', function(){ tile.classList.remove('has-video'); });
   var ph = document.createElement('div');
   ph.className = 'tile-ph';
   ph.textContent = (name || '?').charAt(0).toUpperCase();
@@ -1288,6 +1292,9 @@ function createTile(peerId, name, role, isLocal){
   return t;
 }
 function createLocalTile(){
+  /* Never create the own tile twice (e.g. double-tap on "Ders Başlat":
+     the old tile would stay in the gallery as a duplicate). */
+  if(localTile && localTile.el.parentNode){ return; }
   var name = myDisplayName + ' (Sen)';
   localTile = createTile('self', name, myRole, true);
   if(localStream){ localTile.video.srcObject = localStream; }
@@ -1581,7 +1588,8 @@ function endCall(){
 function leaveRoom(){ cleanupLocal(); exitLive(); }
 
 function startRoom(){
-  if(lessonStarted || previewMode){ return; }
+  if(lessonStarted || previewMode || roomStarting){ return; }
+  roomStarting = true;
   setStatus('Kamera açılıyor...', '');
   getLocalMedia().then(function(stream){
     var code = makeCode();
@@ -1591,6 +1599,7 @@ function startRoom(){
     isHost = true;
     peer = new Peer(myPeerId);
     peer.on('open', function(){
+      roomStarting = false;
       myDisplayName = myName();
       roster = [{ id:myPeerId, role:myRole, name:myDisplayName }];
       $('codeDisplay').textContent = code;
@@ -1602,9 +1611,11 @@ function startRoom(){
     peer.on('connection', function(conn){ setupDataConn(conn); });
     peer.on('call', function(call){ handleIncomingCall(call); });
     peer.on('error', function(err){
+      roomStarting = false;
       setStatus('Bağlantı hatası: ' + (err && err.type ? err.type : 'bilinmiyor') + '. Tekrar dene.', 'warn');
     });
   }).catch(function(){
+    roomStarting = false;
     setStatus('Kamera/mikrofon açılamadı. Tarayıcı izni gerekli.', 'warn');
   });
 }
