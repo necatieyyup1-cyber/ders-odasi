@@ -288,19 +288,18 @@ textarea{min-height:90px; resize:vertical}
   width:100%; height:100%; border:0; display:block;
   background:#fff; transform-origin:0 0;
 }
-/* Big lesson text bar: replaces the Waha audio player at the bottom of the
-   lesson view (the player is Waha's own page inside the iframe, so it cannot
-   be edited — this bar covers it with the lesson name in large type). */
+/* Big lesson text bar: sits below the lesson view and shows the lesson
+   name in large type, instead of the Waha audio player. The player itself
+   is Waha's own page inside the iframe (fixed to its bottom), so it is
+   pushed out of view by making the iframe taller than its frame. */
 .lesson-text-bar{
-  position:absolute; left:0; right:0; bottom:0; z-index:6;
-  background:var(--navy); color:#fff;
-  min-height:148px; padding:14px 16px;
+  background:var(--navy); color:#fff; border-radius:14px;
+  padding:12px 16px; margin-top:8px;
   display:flex; align-items:center; gap:12px;
 }
 .lesson-text-bar .ltb-text{flex:1; min-width:0}
-.ltb-title{font-size:22px; font-weight:800; line-height:1.3}
-.ltb-ref{font-size:15px; color:#cbd5e1; margin-top:4px}
-.lesson-text-bar .btn{flex:none}
+.ltb-title{font-size:20px; font-weight:800; line-height:1.3}
+.ltb-ref{font-size:14px; color:#cbd5e1; margin-top:2px}
 .lesson-screen{
   width:100%; height:48vh; min-height:320px; border-radius:14px; background:#000;
   object-fit:contain; display:block;
@@ -687,12 +686,11 @@ body.computer-view .lesson-frame-wrap, body.computer-view .lesson-screen{height:
       <div class="lesson-head"><h3 id="lessonTitleOut">Ders seçilmedi</h3></div>
       <div class="lesson-frame-wrap" id="lessonFrameWrap">
         <iframe id="wahaFrame" class="lesson-frame" title="Waha dersi" sandbox="allow-scripts allow-same-origin allow-forms" src="about:blank"></iframe>
-        <div class="lesson-text-bar" id="lessonTextBar">
-          <div class="ltb-text">
-            <div class="ltb-title" id="lessonTextTitle">Ders seçilmedi</div>
-            <div class="ltb-ref" id="lessonTextRef"></div>
-          </div>
-          <button class="btn light" id="lessonSesBtn" type="button">Ses</button>
+      </div>
+      <div class="lesson-text-bar" id="lessonTextBar">
+        <div class="ltb-text">
+          <div class="ltb-title" id="lessonTextTitle">Ders seçilmedi</div>
+          <div class="ltb-ref" id="lessonTextRef"></div>
         </div>
       </div>
       <video id="lessonScreenVideo" class="lesson-screen hidden" autoplay playsinline></video>
@@ -706,6 +704,7 @@ body.computer-view .lesson-frame-wrap, body.computer-view .lesson-screen{height:
         <button class="btn light" id="pipBtn" type="button"><span>Küçük pencere (PiP)</span></button>
         <button class="btn light zoom-btn" id="zoomOutBtn" type="button"><span>A−</span></button>
         <button class="btn light zoom-btn" id="zoomInBtn" type="button"><span>A+</span></button>
+        <button class="btn light" id="sesBarBtn" type="button"><span>Ses</span></button>
         <button class="btn gold" id="barPrevBtn" type="button" disabled><span>Önceki</span></button>
         <button class="btn gold" id="barNextBtn" type="button" disabled><span>Sonraki</span></button>
       </div>
@@ -1243,6 +1242,7 @@ function enterLive(isPreview){
   }
   updateTeacherPanel();
   updateLessonButtons();
+  applyLessonZoom();
   /* Host starts with the lesson already picked on the home screen:
      open it together with the camera, so nobody sees an empty lesson. */
   if(lessonStarted && isHost && !lessonOpen){
@@ -2025,15 +2025,20 @@ buildLessonOptions();
 updateLessonButtons();
 
 /* ---------- Lesson text size (zoom) + text bar / audio toggle ---------- */
-/* The Waha page inside the iframe cannot be edited (it is another site),
-   so the lesson text is enlarged by scaling the iframe, and the audio
-   player at the bottom is covered by the big lesson-text bar. */
+/* The Waha page inside the iframe cannot be edited (it is another site).
+   Its audio player is fixed to the bottom of its own page, so the iframe
+   is made taller than its frame: the player falls below the visible area
+   and the lesson text gets the full height. The big lesson-text bar below
+   the frame shows the lesson name instead of the player. */
+var textBarOn = true;
 var lessonZoom = parseFloat(store.get('ders-odasi-zoom') || '1') || 1;
 if(lessonZoom < 1 || lessonZoom > 2){ lessonZoom = 1; }
 function applyLessonZoom(){
-  var f = $('wahaFrame');
-  f.style.width = (100 / lessonZoom) + '%';
-  f.style.height = (100 / lessonZoom) + '%';
+  var wrap = $('lessonFrameWrap'), f = $('wahaFrame');
+  if(!wrap || wrap.clientHeight <= 0){ return; }
+  var extra = textBarOn ? 170 : 0; /* push the fixed player out of view */
+  f.style.width = (wrap.clientWidth / lessonZoom) + 'px';
+  f.style.height = ((wrap.clientHeight + extra) / lessonZoom) + 'px';
   f.style.transform = 'scale(' + lessonZoom + ')';
   store.set('ders-odasi-zoom', String(lessonZoom));
 }
@@ -2045,13 +2050,14 @@ $('zoomInBtn').addEventListener('click', function(){
   lessonZoom = Math.min(2, Math.round((lessonZoom + 0.25) * 100) / 100);
   applyLessonZoom();
 });
-applyLessonZoom();
-var textBarOn = true;
-$('lessonSesBtn').addEventListener('click', function(){
+$('sesBarBtn').addEventListener('click', function(){
   textBarOn = !textBarOn;
   $('lessonTextBar').classList.toggle('hidden', !textBarOn);
-  $('lessonSesBtn').textContent = textBarOn ? 'Ses' : 'Yazı';
+  $('sesBarBtn').querySelector('span').textContent = textBarOn ? 'Ses' : 'Yazı';
+  applyLessonZoom();
 });
+window.addEventListener('resize', function(){ applyLessonZoom(); });
+applyLessonZoom();
 
 /* ---------- Control mode ---------- */
 function applyControl(mode, broadcastIt){
@@ -2127,6 +2133,7 @@ function setComputerView(on){
     }catch(e){}
   }
   syncRotate();
+  applyLessonZoom();
 }
 $('computerBtn').addEventListener('click', function(){ setComputerView(!computerView); });
 $('computerBtn2').addEventListener('click', function(){ setComputerView(!computerView); });
