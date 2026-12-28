@@ -720,7 +720,7 @@ body.computer-view .lesson-frame-wrap, body.computer-view .lesson-screen{height:
       </div>
       <video id="lessonScreenVideo" class="lesson-screen hidden" autoplay playsinline></video>
       <div class="view-only-overlay" id="viewOnlyOverlay">
-        <div class="vo-box">Hoca kontrol ediyor — sadece izliyorsun<br><span style="font-weight:400;font-size:14px">De leraar heeft de controle — je kijkt alleen mee.</span></div>
+        <div class="vo-box">Hoca kontrol ediyor — sadece izliyorsun<br><span style="font-weight:400;font-size:14px">De leraar heeft de controle — je kijkt alleen mee.</span><br><span style="font-weight:400;font-size:14px">Ders sayfasını hoca kaydırır.</span></div>
       </div>
       <div class="lesson-bar" id="lessonBar">
         <div class="bar-label">Ders çubuğu / Lesbalk</div>
@@ -729,6 +729,8 @@ body.computer-view .lesson-frame-wrap, body.computer-view .lesson-screen{height:
         <button class="btn light" id="pipBtn" type="button"><span>Küçük pencere (PiP)</span></button>
         <button class="btn light zoom-btn" id="zoomOutBtn" type="button"><span>A−</span></button>
         <button class="btn light zoom-btn" id="zoomInBtn" type="button"><span>A+</span></button>
+        <button class="btn light zoom-btn hidden" id="scrollUpBtn" type="button"><span>▲</span></button>
+        <button class="btn light zoom-btn hidden" id="scrollDownBtn" type="button"><span>▼</span></button>
         <button class="btn light" id="sesBarBtn" type="button"><span>Ses</span></button>
         <button class="btn gold" id="barPrevBtn" type="button" disabled><span>Önceki</span></button>
         <button class="btn gold" id="barNextBtn" type="button" disabled><span>Sonraki</span></button>
@@ -774,6 +776,7 @@ body.computer-view .lesson-frame-wrap, body.computer-view .lesson-screen{height:
         <button type="button" class="control-btn active-ogrenci" id="controlOgrenciBtn">Kontrol öğrencide<br><small>Herkes istediği gibi kontrol edip bakabilir.</small></button>
       </div>
       <p class="control-status" id="controlStatus">Kontrol: öğrencide — herkes istediği gibi bakabilir.</p>
+      <p class="hint">Kontrol hocadayken ders çubuğundaki ▲▼ ders sayfasını herkeste birlikte kaydırır; kontrol öğrencideyken herkes parmağıyla kaydırır.</p>
     </div>
 
     <!-- Chat (bottom) -->
@@ -1313,6 +1316,9 @@ function exitPreview(){
   previewMode = false;
   $('wahaFrame').src = 'about:blank';
   lessonOpen = false;
+  lessonScroll = 0;
+  $('wahaFrame').style.marginTop = '';
+  updateScrollBtns();
   $('lessonTitleOut').textContent = 'Ders seçilmedi';
   $('lessonTextTitle').textContent = 'Ders seçilmedi';
   $('lessonTextRef').textContent = '';
@@ -1572,6 +1578,7 @@ function onDataMessage(pid, msg){
     addChat('Sistem', name + ' katıldı.');
     if(lessonOpen){ sendTo(pid, { type:'lesson', set:currentSet, lesson:currentLesson }); }
     sendTo(pid, { type:'control', mode:controlMode });
+    if(lessonOpen && controlMode === 'bende'){ sendTo(pid, { type:'scroll', y: lessonScroll }); }
     updateGrid();
     return;
   }
@@ -1593,6 +1600,10 @@ function onDataMessage(pid, msg){
     if(myRole === 'dinleyici' && controlMode === 'bende'){
       setLesson(msg.set, msg.lesson, false);
     }
+    return;
+  }
+  if(msg.type === 'scroll'){
+    if(myRole === 'dinleyici'){ lessonScroll = msg.y || 0; applyLessonScroll(); }
     return;
   }
   if(msg.type === 'control'){ applyControl(msg.mode, false); return; }
@@ -1660,6 +1671,9 @@ function cleanupLocal(){
   $('inviteCodeText2').textContent = '------';
   $('wahaFrame').src = 'about:blank';
   lessonOpen = false;
+  lessonScroll = 0;
+  $('wahaFrame').style.marginTop = '';
+  updateScrollBtns();
   hideLessonScreen();
   updateLessonButtons();
 }
@@ -2042,6 +2056,9 @@ function setLesson(setCode, n, broadcastIt){
   var s = findSet(setCode);
   $('wahaFrame').src = lessonUrl(setCode, n);
   lessonOpen = true;
+  lessonScroll = 0;
+  applyLessonScroll();
+  updateScrollBtns();
   $('lessonTitleOut').textContent = s.name + ' · Ders ' + n + ': ' + l.name;
   $('lessonTextTitle').textContent = s.name + ' · Ders ' + n + ': ' + l.name;
   $('lessonTextRef').textContent = l.ref || '';
@@ -2084,6 +2101,7 @@ function updateLessonButtons(){
   $('shareNote').classList.toggle('show', !on);
   updatePrevNext();
   updateTeacherPanel();
+  updateScrollBtns();
 }
 buildSetOptions();
 buildLessonOptions();
@@ -2124,12 +2142,54 @@ $('sesBarBtn').addEventListener('click', function(){
   $('sesBarBtn').querySelector('span').textContent = textBarOn ? 'Ses' : 'Yazı';
   applyLessonZoom();
 });
-window.addEventListener('resize', function(){ applyLessonZoom(); });
+window.addEventListener('resize', function(){ applyLessonScroll(); });
 /* Rotation and the browser chrome changing size both move the lesson frame;
    recompute after the layout settles so the text is never cut at an edge. */
-window.addEventListener('orientationchange', function(){ setTimeout(applyLessonZoom, 300); });
-if(window.visualViewport){ window.visualViewport.addEventListener('resize', function(){ applyLessonZoom(); }); }
+window.addEventListener('orientationchange', function(){ setTimeout(applyLessonScroll, 300); });
+if(window.visualViewport){ window.visualViewport.addEventListener('resize', function(){ applyLessonScroll(); }); }
 applyLessonZoom();
+
+/* ---------- Shared lesson scroll (teacher-driven) ---------- */
+/* The lesson is Waha's page in a cross-origin iframe: the app cannot read
+   or set the scroll inside it. But the iframe is shifted up (margin-top)
+   to hide Waha's header, and made taller than its frame so the fixed
+   audio player stays out of view. Moving that shift moves the visible
+   window into the lesson — that is the scroll. The teacher taps ▲▼ in
+   the lesson bar (only when control is with the teacher); the offset is
+   broadcast and every listener's frame shifts by the same amount, so all
+   see the same part of the lesson. When control is with the student the
+   buttons are hidden and everyone scrolls with a finger as normal. */
+var lessonScroll = 0; /* shared offset in px, on top of the header shift */
+function baseShift(){
+  var f = $('wahaFrame');
+  if(!f) return 170;
+  var saved = f.style.marginTop;
+  f.style.marginTop = '';
+  var base = Math.abs(parseFloat(getComputedStyle(f).marginTop)) || 170;
+  f.style.marginTop = saved;
+  return base;
+}
+function applyLessonScroll(){
+  var f = $('wahaFrame');
+  if(!f) return;
+  f.style.marginTop = (-(baseShift() + lessonScroll)) + 'px';
+  applyLessonZoom();
+}
+function updateScrollBtns(){
+  var show = lessonOpen && myRole === 'hoca' && controlMode === 'bende';
+  $('scrollUpBtn').classList.toggle('hidden', !show);
+  $('scrollDownBtn').classList.toggle('hidden', !show);
+}
+function nudgeLessonScroll(dir){
+  if(myRole !== 'hoca' || controlMode !== 'bende' || !lessonOpen) return;
+  var wrap = $('lessonFrameWrap');
+  var step = Math.max(200, (wrap ? wrap.clientHeight : 400) - 80);
+  lessonScroll = Math.max(0, lessonScroll + dir * step);
+  applyLessonScroll();
+  broadcast({ type:'scroll', y: lessonScroll });
+}
+$('scrollUpBtn').addEventListener('click', function(){ nudgeLessonScroll(-1); });
+$('scrollDownBtn').addEventListener('click', function(){ nudgeLessonScroll(1); });
 
 /* ---------- Control mode ---------- */
 function applyControl(mode, broadcastIt){
@@ -2142,7 +2202,8 @@ function applyControl(mode, broadcastIt){
     : 'Kontrol: öğrencide — herkes istediği gibi bakabilir.';
   var locked = (myRole === 'dinleyici' && bende);
   $('viewOnlyOverlay').classList.toggle('show', locked);
-  if(broadcastIt){ broadcast({ type:'control', mode:mode }); }
+  updateScrollBtns();
+  if(broadcastIt){ broadcast({ type:'control', mode:mode }); if(bende){ broadcast({ type:'scroll', y: lessonScroll }); } }
 }
 $('controlBendeBtn').addEventListener('click', function(){ applyControl('bende', true); });
 $('controlOgrenciBtn').addEventListener('click', function(){ applyControl('ogrencide', true); });
