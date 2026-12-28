@@ -186,13 +186,7 @@ textarea{min-height:90px; resize:vertical}
   border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin:8px 0; background:#fff;
 }
 .schedule-item.next{border:2px solid var(--gold); background:#fffdf4}
-.prep-list{list-style:none; padding:0; margin:8px 0}
-.prep-list li{
-  padding:10px 6px; border-bottom:1px solid var(--border); font-size:15px;
-  display:flex; gap:10px; align-items:flex-start;
-}
-.prep-list li:last-child{border-bottom:0}
-.prep-list input[type=checkbox]{width:22px; height:22px; margin-top:2px; flex:none}
+
 
 /* Quiz */
 .quiz-opt{
@@ -617,18 +611,6 @@ body.computer-view .lesson-frame, body.computer-view .lesson-screen{height:68vh}
         <label for="welcomeTeacher">Hoca adı / Leraar</label>
         <input type="text" id="welcomeTeacher" placeholder="örn. Gerrit Brink">
         <p class="hint">Bu bilgiler yalnızca bu cihazda saklanır.</p>
-      </div>
-      <div class="card gold-card">
-        <h2>Güney Afrika hazırlık listesi <span style="font-weight:400;font-size:15px">/ Voorbereiding Zuid-Afrika</span></h2>
-        <p>Hoca Güney Afrika'dayken ders için hazırlık:</p>
-        <ul class="prep-list">
-          <li><input type="checkbox" id="prep1"><label for="prep1" style="margin:0;font-weight:400">Yerel SIM kart al (veri paketiyle) / Lokale simkaart kopen</label></li>
-          <li><input type="checkbox" id="prep2"><label for="prep2" style="margin:0;font-weight:400">Powerbank hazırla ve dolu tut / Powerbank meenemen</label></li>
-          <li><input type="checkbox" id="prep3"><label for="prep3" style="margin:0;font-weight:400">Waha derslerini önceden indir (çevrimdışı) / Waha-lessen vooraf downloaden</label></li>
-          <li><input type="checkbox" id="prep4"><label for="prep4" style="margin:0;font-weight:400">Kulaklık al / Koptelefoon meenemen</label></li>
-          <li><input type="checkbox" id="prep5"><label for="prep5" style="margin:0;font-weight:400">Şarj aleti + Güney Afrika priz adaptörü / Oplader + stekkeradapter</label></li>
-          <li><input type="checkbox" id="prep6"><label for="prep6" style="margin:0;font-weight:400">Zayıf internet modunu dersten önce aç / Zwakke-internetmodus aanzetten</label></li>
-        </ul>
       </div>
       <p class="hint" style="text-align:center">Ders Odası — tarayıcıda çalışır, kurulum gerekmez. Görüntü telefonlar arasında doğrudan gider; sunucuda ders kaydı tutulmaz.</p>
     </section>
