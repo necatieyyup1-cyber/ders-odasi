@@ -484,6 +484,16 @@ body.computer-view .lesson-frame, body.computer-view .lesson-screen{height:68vh}
         <span class="chev">›</span>
       </div>
 
+      <div class="card gold-card hidden" id="preLessonCard">
+        <h2>Ders seç <span style="font-weight:400;font-size:15px">/ Kies een les</span></h2>
+        <label for="setSelectPre">Set / Serie</label>
+        <select id="setSelectPre"></select>
+        <label for="lessonSelectPre">Ders / Les</label>
+        <select id="lessonSelectPre"></select>
+        <p class="hint" id="lessonRefPre"></p>
+        <p class="hint">Önce dersi seç, sonra "Ders Başlat"a bas — ders kamerayla birlikte açılır.</p>
+      </div>
+
       <button class="btn-start" id="startBtn" type="button">
         <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10l7-3v10l-7-3z"/></svg>
         <span>Ders Başlat</span><span class="chev">›</span>
@@ -1010,6 +1020,7 @@ function applyRole(role, save){
   $('roleHocaBtn').classList.toggle('active', isHoca);
   $('roleDinleyiciBtn').classList.toggle('active', !isHoca);
   $('listenerPanel').classList.toggle('hidden', isHoca);
+  $('preLessonCard').classList.toggle('hidden', !isHoca);
   $('roleHint').textContent = isHoca
     ? 'Şu an hoca arayüzündesiniz. / Je bent nu in de leraar-interface.'
     : 'Şu an dinleyici arayüzündesiniz. / Je bent nu in de luisteraar-interface.';
@@ -1202,6 +1213,11 @@ function enterLive(isPreview){
   }
   updateTeacherPanel();
   updateLessonButtons();
+  /* Host starts with the lesson already picked on the home screen:
+     open it together with the camera, so nobody sees an empty lesson. */
+  if(lessonStarted && isHost && !lessonOpen){
+    setLesson(currentSet, currentLesson, true);
+  }
   updateGrid();
   window.scrollTo(0, 0);
 }
@@ -1845,43 +1861,73 @@ $('chatSend').addEventListener('click', sendChat);
 $('chatInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ sendChat(); } });
 
 /* ---------- Lesson picker + in-page Waha lesson ---------- */
+/* The pre-start picker (home screen, teacher) and the in-lesson picker
+   share currentSet/currentLesson, so both always show the same lesson. */
+function refreshAktifLesson(){
+  if(loadSchedule().length) return; /* a scheduled lesson is shown instead */
+  var s = findSet(currentSet), l = findLesson(currentSet, currentLesson);
+  if(s && l){
+    $('aktifLesson').textContent = s.name + ' · Ders ' + l.n + ': ' + l.name;
+    $('aktifMeta').textContent = (l.ref || '') + ' — Başlatılacak ders';
+  }
+}
 function buildSetOptions(){
-  var sel = $('setSelect');
-  sel.innerHTML = '';
-  WAHA_SETS.forEach(function(s){
-    var o = document.createElement('option');
-    o.value = s.code;
-    o.textContent = s.name + ' (' + s.lessons.length + ' ders)';
-    sel.appendChild(o);
+  ['setSelect','setSelectPre'].forEach(function(id){
+    var sel = $(id); if(!sel) return;
+    sel.innerHTML = '';
+    WAHA_SETS.forEach(function(s){
+      var o = document.createElement('option');
+      o.value = s.code;
+      o.textContent = s.name + ' (' + s.lessons.length + ' ders)';
+      sel.appendChild(o);
+    });
+    sel.value = currentSet;
   });
-  sel.value = currentSet;
 }
 function buildLessonOptions(){
   var s = findSet(currentSet);
-  var sel = $('lessonSelect');
-  sel.innerHTML = '';
-  s.lessons.forEach(function(l){
-    var o = document.createElement('option');
-    o.value = String(l.n);
-    o.textContent = l.n + '. ' + l.name;
-    sel.appendChild(o);
+  ['lessonSelect','lessonSelectPre'].forEach(function(id){
+    var sel = $(id); if(!sel) return;
+    sel.innerHTML = '';
+    s.lessons.forEach(function(l){
+      var o = document.createElement('option');
+      o.value = String(l.n);
+      o.textContent = l.n + '. ' + l.name;
+      sel.appendChild(o);
+    });
+    sel.value = String(currentLesson);
   });
-  sel.value = String(currentLesson);
   updateLessonRef();
+  refreshAktifLesson();
 }
 function updateLessonRef(){
   var l = findLesson(currentSet, currentLesson);
   $('lessonRef').textContent = l ? (l.ref) : '';
+  var pre = $('lessonRefPre'); if(pre) pre.textContent = l ? (l.ref) : '';
 }
 $('setSelect').addEventListener('change', function(){
   currentSet = $('setSelect').value;
   var s = findSet(currentSet);
   currentLesson = s.lessons[0].n;
   buildLessonOptions();
+  refreshAktifLesson();
 });
 $('lessonSelect').addEventListener('change', function(){
   currentLesson = parseInt($('lessonSelect').value, 10);
   updateLessonRef();
+  refreshAktifLesson();
+});
+$('setSelectPre').addEventListener('change', function(){
+  currentSet = $('setSelectPre').value;
+  var s = findSet(currentSet);
+  currentLesson = s.lessons[0].n;
+  buildLessonOptions();
+  refreshAktifLesson();
+});
+$('lessonSelectPre').addEventListener('change', function(){
+  currentLesson = parseInt($('lessonSelectPre').value, 10);
+  updateLessonRef();
+  refreshAktifLesson();
 });
 function setLesson(setCode, n, broadcastIt){
   var l = findLesson(setCode, n);
