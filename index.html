@@ -357,6 +357,9 @@ textarea{min-height:90px; resize:vertical}
 }
 .chat-msg{margin:6px 0; font-size:15px}
 .chat-msg b{color:#fff}
+.chat-msg.ai{background:#fef3c7; border:1px solid #f59e0b; border-radius:10px; padding:8px 10px; color:#451a03}
+.chat-msg.ai b{color:#92400e}
+#geminiKeyInput{width:100%; box-sizing:border-box; padding:12px; border:2px solid #cbd5e1; border-radius:12px; font-size:16px; margin:6px 0}
 .chat-row{display:flex; gap:8px}
 .chat-row input{
   flex:1; min-width:0; background:#0b1b33; border:2px solid #334155; color:#fff;
@@ -777,6 +780,16 @@ body.computer-view .lesson-frame-wrap, body.computer-view .lesson-screen{height:
       </div>
       <p class="control-status" id="controlStatus">Kontrol: öğrencide — herkes istediği gibi bakabilir.</p>
       <p class="hint">Kontrol hocadayken ders çubuğundaki ▲▼ ders sayfasını herkeste birlikte kaydırır; kontrol öğrencideyken herkes parmağıyla kaydırır.</p>
+
+      <h3>AI Ders Yardımcısı</h3>
+      <p class="hint">Derste sorulan soruları ayetiyle cevaplar. Cevaplar herkese görünür. Anahtar sadece bu cihazda saklanır, kimseye gönderilmez.</p>
+      <input type="password" id="geminiKeyInput" placeholder="Gemini API anahtarı" autocomplete="off">
+      <div class="btnrow">
+        <button class="btn gold" id="saveKeyBtn" type="button">Anahtarı kaydet</button>
+        <button class="btn light" id="clearKeyBtn" type="button">Anahtarı sil</button>
+      </div>
+      <p class="hint" id="keyStatus">Anahtar yok — yardımcı kapalı.</p>
+      <p class="hint">Ücretsiz anahtar: aistudio.google.com aç → "Get API key" → anahtarı oluştur → buraya yapıştır.</p>
     </div>
 
     <!-- Chat (bottom) -->
@@ -788,6 +801,10 @@ body.computer-view .lesson-frame-wrap, body.computer-view .lesson-screen{height:
         <button class="chat-send" id="chatSend" type="button" aria-label="Gönder">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         </button>
+      </div>
+      <div class="chat-row" style="margin-top:8px">
+        <input type="text" id="askInput" placeholder="AI Yardımcıya sor...">
+        <button class="btn gold" id="askSend" type="button">Sor</button>
       </div>
     </div>
 
@@ -1596,6 +1613,12 @@ function onDataMessage(pid, msg){
     return;
   }
   if(msg.type === 'chat'){ addChat(msg.from || 'Katılımcı', msg.text); return; }
+  if(msg.type === 'ask'){
+    addChat((msg.from || 'Katılımcı') + ' (soru)', msg.text);
+    if(isHost){ handleAsk(msg.text); }
+    return;
+  }
+  if(msg.type === 'answer'){ addChat('AI Yardımcı', msg.text, true); return; }
   if(msg.type === 'lesson'){
     if(myRole === 'dinleyici' && controlMode === 'bende'){
       setLesson(msg.set, msg.lesson, false);
@@ -1956,9 +1979,9 @@ $('recordBtn').addEventListener('click', function(){
 });
 
 /* ---------- Chat ---------- */
-function addChat(from, text){
+function addChat(from, text, ai){
   var div = document.createElement('div');
-  div.className = 'chat-msg';
+  div.className = 'chat-msg' + (ai ? ' ai' : '');
   var b = document.createElement('b');
   b.textContent = from + ': ';
   div.appendChild(b);
@@ -1976,6 +1999,77 @@ function sendChat(){
 }
 $('chatSend').addEventListener('click', sendChat);
 $('chatInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ sendChat(); } });
+
+/* ---------- AI Ders Yardımcısı ---------- */
+/* Anyone in the lesson can ask a question; the HOST device answers it
+   (the host is the teacher in a real lesson). The host needs a free
+   Gemini API key, entered once in the teacher panel and kept only on
+   that device (localStorage). The key is never sent to other people —
+   only the host's browser calls Google directly, and the answer is then
+   broadcast to everyone in the lesson. */
+function geminiKey(){ return store.get('ders-odasi-gemini-key') || ''; }
+function updateKeyStatus(){
+  $('keyStatus').textContent = geminiKey()
+    ? 'Anahtar kayıtlı — yardımcı hazır.'
+    : 'Anahtar yok — yardımcı kapalı.';
+}
+$('saveKeyBtn').addEventListener('click', function(){
+  var v = $('geminiKeyInput').value.trim();
+  if(v){ store.set('ders-odasi-gemini-key', v); }
+  updateKeyStatus();
+  setStatus(v ? 'AI yardımcı anahtarı kaydedildi.' : 'Anahtar boş, kaydedilmedi.', v ? 'ok' : 'warn');
+});
+$('clearKeyBtn').addEventListener('click', function(){
+  store.del('ders-odasi-gemini-key');
+  $('geminiKeyInput').value = '';
+  updateKeyStatus();
+});
+if(geminiKey()){ $('geminiKeyInput').value = geminiKey(); }
+updateKeyStatus();
+function sendAsk(){
+  var input = $('askInput');
+  var text = input.value.trim();
+  if(!text) return;
+  if(text.length > 300){ text = text.slice(0, 300); }
+  addChat('Sen (soru)', text);
+  broadcast({ type:'ask', from:myDisplayName, text:text });
+  input.value = '';
+  if(isHost){ handleAsk(text); }
+}
+$('askSend').addEventListener('click', sendAsk);
+$('askInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ sendAsk(); } });
+function askGemini(question){
+  var key = geminiKey();
+  if(!key) return Promise.resolve(null);
+  var s = findSet(currentSet), l = findLesson(currentSet, currentLesson);
+  var lesson = (s && l) ? (s.name + ' · Ders ' + l.n + ': ' + l.name + ' — ' + (l.ref || '')) : 'henüz ders seçilmedi';
+  var prompt = 'Sen bir İncil ders yardımcısısın. Şu ders işleniyor: ' + lesson + '. Öğrencinin sorusu: ' + question + '. Kısa ve sade bir dille cevap ver; soru Felemenkçeyse Felemenkçe, Türkçeyse Türkçe cevap ver. Cevabında mutlaka ilgili ayeti kitap, bölüm ve ayet numarasıyla ver. En fazla 5-6 cümle yaz. Emin olmadığın bir şeyi uydurma, bilmediğini söyle.';
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(key), {
+    method:'POST', headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ contents:[{ parts:[{ text: prompt }] }] })
+  }).then(function(r){ return r.json(); }).then(function(j){
+    try{
+      var t = j.candidates[0].content.parts[0].text || '';
+      return t.trim().slice(0, 800) || null;
+    }catch(e){ return null; }
+  }).catch(function(){ return null; });
+}
+var aiBusy = false;
+function handleAsk(question){
+  if(aiBusy){ broadcast({ type:'answer', text:'Bir soruyu cevaplıyorum, birazdan tekrar sor.' }); return; }
+  if(!geminiKey()){
+    broadcast({ type:'answer', text:'AI yardımcı için anahtar gerekli. Hoca panelinden ücretsiz anahtar eklenir.' });
+    return;
+  }
+  aiBusy = true;
+  setStatus('Yardımcı cevap veriyor...', '');
+  askGemini(question).then(function(answer){
+    aiBusy = false;
+    setStatus('', '');
+    if(answer){ broadcast({ type:'answer', text:answer }); addChat('AI Yardımcı', answer, true); }
+    else { broadcast({ type:'answer', text:'Yardımcı şu an cevap veremedi. İnterneti kontrol edip tekrar sor.' }); }
+  });
+}
 
 /* ---------- Lesson picker + in-page Waha lesson ---------- */
 /* The pre-start picker (home screen, teacher) and the in-lesson picker
