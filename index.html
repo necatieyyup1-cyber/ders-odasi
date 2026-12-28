@@ -735,6 +735,7 @@ body.computer-view .lesson-frame-wrap, body.computer-view .lesson-screen{height:
         <button class="btn light zoom-btn hidden" id="scrollUpBtn" type="button"><span>▲</span></button>
         <button class="btn light zoom-btn hidden" id="scrollDownBtn" type="button"><span>▼</span></button>
         <button class="btn light" id="sesBarBtn" type="button"><span>Ses</span></button>
+        <button class="btn light" id="reloadLessonBtn" type="button"><span>Dersi yenile</span></button>
         <button class="btn gold" id="barPrevBtn" type="button" disabled><span>Önceki</span></button>
         <button class="btn gold" id="barNextBtn" type="button" disabled><span>Sonraki</span></button>
       </div>
@@ -1620,13 +1621,21 @@ function onDataMessage(pid, msg){
   }
   if(msg.type === 'answer'){ addChat('AI Yardımcı', msg.text, true); return; }
   if(msg.type === 'lesson'){
-    if(myRole === 'dinleyici' && controlMode === 'bende'){
+    /* The teacher's lesson always reaches a listener who has no lesson
+       open yet — otherwise the student sits at a blank screen. Once the
+       listener has a lesson open, it only follows the teacher while
+       control is with the teacher; when control is with the student,
+       the student keeps their own lesson. */
+    if(myRole === 'dinleyici' && (!lessonOpen || controlMode === 'bende')){
       setLesson(msg.set, msg.lesson, false);
     }
     return;
   }
   if(msg.type === 'scroll'){
-    if(myRole === 'dinleyici'){ lessonScroll = msg.y || 0; applyLessonScroll(); }
+    /* The teacher's ▲▼ only moves the listener's screen while control is
+       with the teacher. When control is with the student, the student
+       scrolls with a finger and the teacher's taps don't move their screen. */
+    if(myRole === 'dinleyici' && controlMode === 'bende'){ lessonScroll = msg.y || 0; applyLessonScroll(); }
     return;
   }
   if(msg.type === 'control'){ applyControl(msg.mode, false); return; }
@@ -2168,7 +2177,10 @@ function updatePrevNext(){
   /* Only the teacher picks the lesson in a live lesson; the teacher opens
      it and it is sent to every listener. In preview (alone, no call)
      anyone may browse. */
-  var canPick = previewMode || myRole === 'hoca';
+  /* In a live lesson the teacher always picks; when control is with the
+     student, the listener may also flip through lessons on their own
+     screen (their own choice, not broadcast to the others). */
+  var canPick = previewMode || myRole === 'hoca' || controlMode === 'ogrencide';
   $('prevBtn').disabled = !on || !canPick || !hasPrev;
   $('nextBtn').disabled = !on || !canPick || !hasNext;
   $('barPrevBtn').disabled = !on || !canPick || !hasPrev;
@@ -2180,9 +2192,9 @@ function stepLesson(dir){
   for(var i=0;i<s.lessons.length;i++){ if(s.lessons[i].n === currentLesson){ idx = i; break; } }
   var ni = idx + dir;
   if(ni < 0 || ni >= s.lessons.length) return;
-  setLesson(currentSet, s.lessons[ni].n, true);
+  setLesson(currentSet, s.lessons[ni].n, myRole === 'hoca');
 }
-$('openLessonBtn').addEventListener('click', function(){ setLesson(currentSet, currentLesson, true); });
+$('openLessonBtn').addEventListener('click', function(){ setLesson(currentSet, currentLesson, myRole === 'hoca'); });
 $('prevBtn').addEventListener('click', function(){ stepLesson(-1); });
 $('nextBtn').addEventListener('click', function(){ stepLesson(1); });
 $('barPrevBtn').addEventListener('click', function(){ stepLesson(-1); });
@@ -2191,6 +2203,7 @@ function updateLessonButtons(){
   var on = lessonStarted || previewMode;
   $('openLessonBtn').disabled = !on;
   $('shareBtn').disabled = !on;
+  $('reloadLessonBtn').disabled = !on;
   $('lessonNote').classList.toggle('show', !on);
   $('shareNote').classList.toggle('show', !on);
   updatePrevNext();
@@ -2235,6 +2248,17 @@ $('sesBarBtn').addEventListener('click', function(){
   $('lessonTextBar').classList.toggle('hidden', !textBarOn);
   $('sesBarBtn').querySelector('span').textContent = textBarOn ? 'Ses' : 'Yazı';
   applyLessonZoom();
+});
+/* "Dersi yenile": if the lesson page ever shows white (page failed to
+   load, or the shared scroll moved past the end of a short lesson),
+   reload it from the top. The teacher's tap also resets everyone's
+   scroll to the top; a listener's tap resets only their own screen. */
+$('reloadLessonBtn').addEventListener('click', function(){
+  if(!lessonOpen) return;
+  lessonScroll = 0;
+  applyLessonScroll();
+  $('wahaFrame').src = lessonUrl(currentSet, currentLesson);
+  if(myRole === 'hoca'){ broadcast({ type:'scroll', y: 0 }); }
 });
 window.addEventListener('resize', function(){ applyLessonScroll(); });
 /* Rotation and the browser chrome changing size both move the lesson frame;
