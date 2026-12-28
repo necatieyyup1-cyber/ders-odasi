@@ -280,10 +280,27 @@ textarea{min-height:90px; resize:vertical}
 
 /* Lesson area (middle) */
 .lesson-area{margin:0 12px}
-.lesson-frame{
-  width:100%; height:48vh; min-height:320px; border:0; border-radius:14px;
-  background:#fff; display:block;
+.lesson-frame-wrap{
+  position:relative; overflow:hidden; border-radius:14px; background:#fff;
+  width:100%; height:48vh; min-height:320px;
 }
+.lesson-frame{
+  width:100%; height:100%; border:0; display:block;
+  background:#fff; transform-origin:0 0;
+}
+/* Big lesson text bar: replaces the Waha audio player at the bottom of the
+   lesson view (the player is Waha's own page inside the iframe, so it cannot
+   be edited — this bar covers it with the lesson name in large type). */
+.lesson-text-bar{
+  position:absolute; left:0; right:0; bottom:0; z-index:6;
+  background:var(--navy); color:#fff;
+  min-height:148px; padding:14px 16px;
+  display:flex; align-items:center; gap:12px;
+}
+.lesson-text-bar .ltb-text{flex:1; min-width:0}
+.ltb-title{font-size:22px; font-weight:800; line-height:1.3}
+.ltb-ref{font-size:15px; color:#cbd5e1; margin-top:4px}
+.lesson-text-bar .btn{flex:none}
 .lesson-screen{
   width:100%; height:48vh; min-height:320px; border-radius:14px; background:#000;
   object-fit:contain; display:block;
@@ -307,6 +324,7 @@ textarea{min-height:90px; resize:vertical}
 }
 .lesson-bar .bar-label{color:#fff; font-weight:700; font-size:14px; width:100%}
 .lesson-bar .btn{flex:1; min-width:100px}
+.lesson-bar .btn.zoom-btn{flex:0 0 auto; min-width:52px}
 .lesson-bar .btn.off{background:#7f1d1d; color:#fff}
 
 /* Teacher tools (live) */
@@ -426,7 +444,7 @@ body.computer-view .lv-tools{grid-area:tools}
 body.computer-view .lv-chat{grid-area:chat}
 body.computer-view .lv-controls{grid-area:controls}
 body.computer-view .gallery.g3{grid-template-columns:1fr 1fr; max-height:60vh}
-body.computer-view .lesson-frame, body.computer-view .lesson-screen{height:68vh}
+body.computer-view .lesson-frame-wrap, body.computer-view .lesson-screen{height:68vh}
 
 /* Phone landscape: side-by-side even without the button */
 @media (orientation:landscape) and (max-width:1000px){
@@ -437,7 +455,7 @@ body.computer-view .lesson-frame, body.computer-view .lesson-screen{height:68vh}
   }
   .lv-top{grid-area:top} .lv-gallery{grid-area:gallery} .lv-lesson{grid-area:lesson}
   .lv-tools{grid-area:tools} .lv-chat{grid-area:chat} .lv-controls{grid-area:controls}
-  .lesson-frame, .lesson-screen{height:72vh; min-height:280px}
+  .lesson-frame-wrap, .lesson-screen{height:72vh; min-height:280px}
   .gallery.g3{grid-template-columns:1fr 1fr; max-height:60vh}
 }
 /* Phone portrait */
@@ -445,7 +463,7 @@ body.computer-view .lesson-frame, body.computer-view .lesson-screen{height:68vh}
   h1{font-size:22px}
   .role-grid{grid-template-columns:1fr}
   .code-box{font-size:28px; letter-spacing:6px}
-  .lesson-frame, .lesson-screen{height:46vh; min-height:300px}
+  .lesson-frame-wrap, .lesson-screen{height:46vh; min-height:300px}
   .btn{padding:12px 16px}
   .quick-card{min-height:104px}
 }
@@ -667,7 +685,16 @@ body.computer-view .lesson-frame, body.computer-view .lesson-screen{height:68vh}
     <!-- Lesson area (middle) -->
     <div class="lesson-area lv-lesson">
       <div class="lesson-head"><h3 id="lessonTitleOut">Ders seçilmedi</h3></div>
-      <iframe id="wahaFrame" class="lesson-frame" title="Waha dersi" sandbox="allow-scripts allow-same-origin allow-forms" src="about:blank"></iframe>
+      <div class="lesson-frame-wrap" id="lessonFrameWrap">
+        <iframe id="wahaFrame" class="lesson-frame" title="Waha dersi" sandbox="allow-scripts allow-same-origin allow-forms" src="about:blank"></iframe>
+        <div class="lesson-text-bar" id="lessonTextBar">
+          <div class="ltb-text">
+            <div class="ltb-title" id="lessonTextTitle">Ders seçilmedi</div>
+            <div class="ltb-ref" id="lessonTextRef"></div>
+          </div>
+          <button class="btn light" id="lessonSesBtn" type="button">Ses</button>
+        </div>
+      </div>
       <video id="lessonScreenVideo" class="lesson-screen hidden" autoplay playsinline></video>
       <div class="view-only-overlay" id="viewOnlyOverlay">
         <div class="vo-box">Hoca kontrol ediyor — sadece izliyorsun<br><span style="font-weight:400;font-size:14px">De leraar heeft de controle — je kijkt alleen mee.</span></div>
@@ -677,6 +704,8 @@ body.computer-view .lesson-frame, body.computer-view .lesson-screen{height:68vh}
         <button class="btn light" id="barMicBtn" type="button"><span>Mikrofon</span></button>
         <button class="btn light" id="barCamBtn" type="button"><span>Kamera</span></button>
         <button class="btn light" id="pipBtn" type="button"><span>Küçük pencere (PiP)</span></button>
+        <button class="btn light zoom-btn" id="zoomOutBtn" type="button"><span>A−</span></button>
+        <button class="btn light zoom-btn" id="zoomInBtn" type="button"><span>A+</span></button>
         <button class="btn gold" id="barPrevBtn" type="button" disabled><span>Önceki</span></button>
         <button class="btn gold" id="barNextBtn" type="button" disabled><span>Sonraki</span></button>
       </div>
@@ -1237,6 +1266,8 @@ function exitPreview(){
   $('wahaFrame').src = 'about:blank';
   lessonOpen = false;
   $('lessonTitleOut').textContent = 'Ders seçilmedi';
+  $('lessonTextTitle').textContent = 'Ders seçilmedi';
+  $('lessonTextRef').textContent = '';
   $('liveView').classList.add('hidden');
   $('homeView').classList.remove('hidden');
   updateLessonButtons();
@@ -1772,13 +1803,13 @@ function showLessonScreen(stream){
   var v = $('lessonScreenVideo');
   if(stream){ v.srcObject = stream; }
   v.classList.remove('hidden');
-  $('wahaFrame').classList.add('hidden');
+  $('lessonFrameWrap').classList.add('hidden');
 }
 function hideLessonScreen(){
   var v = $('lessonScreenVideo');
   v.classList.add('hidden');
   v.srcObject = null;
-  $('wahaFrame').classList.remove('hidden');
+  $('lessonFrameWrap').classList.remove('hidden');
 }
 function startSharing(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
@@ -1951,6 +1982,8 @@ function setLesson(setCode, n, broadcastIt){
   $('wahaFrame').src = lessonUrl(setCode, n);
   lessonOpen = true;
   $('lessonTitleOut').textContent = s.name + ' · Ders ' + n + ': ' + l.name;
+  $('lessonTextTitle').textContent = s.name + ' · Ders ' + n + ': ' + l.name;
+  $('lessonTextRef').textContent = l.ref || '';
   updatePrevNext();
   if(broadcastIt){ broadcast({ type:'lesson', set:setCode, lesson:n }); }
 }
@@ -1990,6 +2023,35 @@ function updateLessonButtons(){
 buildSetOptions();
 buildLessonOptions();
 updateLessonButtons();
+
+/* ---------- Lesson text size (zoom) + text bar / audio toggle ---------- */
+/* The Waha page inside the iframe cannot be edited (it is another site),
+   so the lesson text is enlarged by scaling the iframe, and the audio
+   player at the bottom is covered by the big lesson-text bar. */
+var lessonZoom = parseFloat(store.get('ders-odasi-zoom') || '1') || 1;
+if(lessonZoom < 1 || lessonZoom > 2){ lessonZoom = 1; }
+function applyLessonZoom(){
+  var f = $('wahaFrame');
+  f.style.width = (100 / lessonZoom) + '%';
+  f.style.height = (100 / lessonZoom) + '%';
+  f.style.transform = 'scale(' + lessonZoom + ')';
+  store.set('ders-odasi-zoom', String(lessonZoom));
+}
+$('zoomOutBtn').addEventListener('click', function(){
+  lessonZoom = Math.max(1, Math.round((lessonZoom - 0.25) * 100) / 100);
+  applyLessonZoom();
+});
+$('zoomInBtn').addEventListener('click', function(){
+  lessonZoom = Math.min(2, Math.round((lessonZoom + 0.25) * 100) / 100);
+  applyLessonZoom();
+});
+applyLessonZoom();
+var textBarOn = true;
+$('lessonSesBtn').addEventListener('click', function(){
+  textBarOn = !textBarOn;
+  $('lessonTextBar').classList.toggle('hidden', !textBarOn);
+  $('lessonSesBtn').textContent = textBarOn ? 'Ses' : 'Yazı';
+});
 
 /* ---------- Control mode ---------- */
 function applyControl(mode, broadcastIt){
@@ -2050,6 +2112,8 @@ function setComputerView(on){
   document.body.classList.toggle('computer-view', on);
   $('computerBtn').textContent = on ? 'Telefon görünümü' : 'Bilgisayar görünümü';
   $('computerBtn2').textContent = on ? 'Telefon görünümü' : 'Bilgisayar görünümü';
+  /* Computer view shows the lesson small — start slightly zoomed in. */
+  if(on && lessonZoom === 1){ lessonZoom = 1.25; applyLessonZoom(); }
   if(on){
     try{
       if(screen.orientation && screen.orientation.lock){
